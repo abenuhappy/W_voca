@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>영단어 플래시카드</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-tint: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-text: #3730a3;
+
+      --know: #059669;
+      --know-hover: #047857;
+      --know-soft: #ecfdf5;
+      --know-border: #a7f3d0;
+
+      --again: #d97706;
+      --again-hover: #b45309;
+      --again-soft: #fffbeb;
+      --again-border: #fde68a;
+
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.09), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 40px -15px rgba(15, 23, 42, 0.12), 0 6px 16px -6px rgba(15, 23, 42, 0.05);
+
+      --radius-card: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    .card-scene:focus-visible {
+      outline: 2.5px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-text-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-text-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .icon-text-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .day-filters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-tint);
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .filter-pill[aria-pressed="true"] {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+    }
+
+    .review-pill {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--again-hover);
+      background: var(--again-soft);
+      border: 1px solid var(--again-border);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .review-pill:hover:not(:disabled) {
+      background: #fef3c7;
+    }
+
+    .review-pill[aria-pressed="true"] {
+      background: var(--again);
+      color: #fff;
+      border-color: var(--again);
+    }
+
+    .review-pill:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .speech-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 9px;
+      border-top: 1px solid var(--surface-tint);
+    }
+
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-btn {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: var(--radius-pill);
+      background: var(--border-strong);
+      transition: background-color 0.2s ease;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .switch-btn::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: var(--primary);
+    }
+
+    .switch-btn[aria-checked="true"]::after {
+      transform: translateX(18px);
+    }
+
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-tint);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .speed-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 4px;
+      padding-left: 4px;
+    }
+
+    .speed-btn {
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .speed-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .progress-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.79rem;
+    }
+
+    .stat-known {
+      color: var(--know);
+    }
+
+    .stat-again {
+      color: var(--again-hover);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #4f46e5);
+      border-radius: var(--radius-pill);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Flashcard Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 360px;
+      position: relative;
+    }
+
+    .card-scene {
+      width: 100%;
+      height: 390px;
+      perspective: 1200px;
+      cursor: pointer;
+      user-select: none;
+      border-radius: var(--radius-card);
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: var(--radius-card);
+    }
+
+    .card-scene.is-flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-lg);
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-front {
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      justify-content: space-between;
+      text-align: left;
+      overflow-y: auto;
+    }
+
+    .card-top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badges-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-day {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+    }
+
+    .badge-count {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+
+    .badge-review-tag {
+      background: var(--again-soft);
+      color: var(--again-hover);
+      border: 1px solid var(--again-border);
+    }
+
+    .prev-mini-btn {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-tint);
+      transition: all 0.15s ease;
+    }
+
+    .prev-mini-btn:hover:not(:disabled) {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .prev-mini-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .front-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex: 1;
+      width: 100%;
+    }
+
+    .word-text {
+      margin: 0;
+      font-size: clamp(2.1rem, 7vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    .speak-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .speak-btn:hover {
+      background: #e0e7ff;
+    }
+
+    .speak-btn:active {
+      transform: scale(0.95);
+    }
+
+    .speak-btn.speaking {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .speak-btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
+
+    .flip-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Back face content */
+    .back-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--surface-tint);
+      margin-bottom: 14px;
+    }
+
+    .back-word {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .back-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .back-block {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+    }
+
+    .back-block.meaning-block {
+      background: #f8faff;
+      border-color: #dbeafe;
+    }
+
+    .block-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .meaning-block .block-label {
+      color: var(--primary);
+    }
+
+    .block-value {
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .meaning-block .block-value {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .etymology-value {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .image-value {
+      font-size: 0.96rem;
+      color: #334155;
+    }
+
+    /* Completion / Empty Card */
+    .state-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-lg);
+      padding: 36px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 390px;
+    }
+
+    .state-emoji {
+      font-size: 2.8rem;
+      line-height: 1;
+    }
+
+    .state-card h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .state-card p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .summary-chips {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 4px 0;
+    }
+
+    .summary-chip {
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .summary-chip.known {
+      background: var(--know-soft);
+      color: var(--know-hover);
+      border: 1px solid var(--know-border);
+    }
+
+    .summary-chip.again {
+      background: var(--again-soft);
+      color: var(--again-hover);
+      border: 1px solid var(--again-border);
+    }
+
+    .state-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+      width: 100%;
+    }
+
+    /* Bottom Action Buttons */
+    .study-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .action-btn {
+      min-height: 58px;
+      border-radius: var(--radius-lg);
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 10px 14px;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .action-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-again {
+      background: var(--again-soft);
+      color: var(--again-hover);
+      border: 1.5px solid var(--again-border);
+    }
+
+    .btn-again:hover:not(:disabled) {
+      background: #fef3c7;
+    }
+
+    .btn-know {
+      background: var(--know);
+      color: #fff;
+      border: 1.5px solid var(--know);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);
+    }
+
+    .btn-know:hover:not(:disabled) {
+      background: var(--know-hover);
+      border-color: var(--know-hover);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-tint);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    .btn-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+
+    /* Footer Shortcuts Hint */
+    .shortcuts-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .shortcut-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    /* Modal Dialog */
+    dialog.modal {
+      width: min(560px, calc(100vw - 24px));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+    }
+
+    dialog.modal::backdrop {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+    }
+
+    .modal-close:hover {
+      background: var(--surface-tint);
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-desc {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .modal-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      background: var(--surface-tint);
+      padding: 8px 10px;
+      border-radius: 10px;
+      color: var(--text-secondary);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .csv-textarea {
+      width: 100%;
+      min-height: 170px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--surface-subtle);
+      resize: vertical;
+    }
+
+    .csv-textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .modal-status {
+      font-size: 0.82rem;
+      min-height: 1.2em;
+      font-weight: 600;
+    }
+
+    .modal-status.error {
+      color: var(--danger);
+    }
+
+    .modal-status.success {
+      color: var(--know);
+    }
+
+    .modal-footer {
+      padding: 14px 20px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost-danger {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .btn-ghost-danger:hover {
+      background: #fee2e2;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 520px) {
+      body {
+        padding: max(12px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom));
+      }
+
+      .app {
+        gap: 11px;
+      }
+
+      .brand h1 {
+        font-size: 0.98rem;
+      }
+
+      .icon-text-btn {
+        padding: 6px 9px;
+        font-size: 0.78rem;
+      }
+
+      .card-scene {
+        height: 360px;
+      }
+
+      .state-card {
+        min-height: 360px;
+      }
+
+      .card-face {
+        padding: 18px 18px;
+      }
+
+      .action-btn {
+        min-height: 60px;
+        font-size: 0.96rem;
+      }
+
+      .shortcuts-bar {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card-inner,
+      .progress-fill,
+      .switch-btn,
+      .switch-btn::after,
+      .toast {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">V</div>
+        <h1>영단어 플래시카드</h1>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-text-btn" id="shuffleBtn" title="카드 섞기">🔀 섞기</button>
+        <button type="button" class="icon-text-btn" id="resetBtn" title="처음부터 다시">↺ 처음부터</button>
+        <button type="button" class="icon-text-btn" id="openModalBtn" title="CSV 데이터 입력">＋ 데이터</button>
+      </div>
+    </header>
+
+    <!-- Filters & Speech Controls -->
+    <section class="controls-panel" aria-label="학습 필터 및 발음 설정">
+      <div class="controls-row">
+        <div class="day-filters" id="dayFilters" role="group" aria-label="데이 필터"></div>
+        <button type="button" class="review-pill" id="reviewModeBtn" aria-pressed="false" disabled>
+          🔁 모르는 단어 복습 <span id="unknownCountBadge">(0)</span>
+        </button>
+      </div>
+
+      <div class="speech-controls">
+        <label class="toggle-wrap" for="autoSpeakSwitch">
+          <button
+            type="button"
+            role="switch"
+            id="autoSpeakSwitch"
+            class="switch-btn"
+            aria-checked="false"
+            aria-label="자동 발음 켜기 또는 끄기"
+          ></button>
+          <span>자동 발음</span>
+        </label>
+
+        <div class="speed-group" role="group" aria-label="발음 재생 속도">
+          <span class="speed-label">속도</span>
+          <button type="button" class="speed-btn" data-rate="0.8" aria-pressed="false">0.8x</button>
+          <button type="button" class="speed-btn" data-rate="1" aria-pressed="true">1.0x</button>
+          <button type="button" class="speed-btn" data-rate="1.2" aria-pressed="false">1.2x</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progress -->
+    <section class="progress-wrap" aria-label="학습 진행률">
+      <div class="progress-meta">
+        <span id="progressText">1 / 60</span>
+        <div class="progress-stats">
+          <span class="stat-known" id="knownStat">외웠음 0</span>
+          <span class="stat-again" id="againStat">다시 보기 0</span>
+        </div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <!-- Flashcard Stage -->
+    <section class="stage" aria-live="polite">
+      <div class="card-scene" id="cardScene" tabindex="0" role="button" aria-label="플래시카드 뒤집기">
+        <div class="card-inner" id="cardInner">
+          <!-- Front -->
+          <div class="card-face card-front">
+            <div class="card-top-bar">
+              <div class="badges-group">
+                <span class="badge badge-day" id="frontDayBadge">데이2</span>
+                <span class="badge badge-count hidden" id="frontCountBadge">뜻 3개</span>
+                <span class="badge badge-review-tag hidden" id="frontReviewBadge">복습 중</span>
+              </div>
+              <button type="button" class="prev-mini-btn" id="prevBtn" title="이전 카드">‹ 이전</button>
+            </div>
+
+            <div class="front-center">
+              <h2 class="word-text" id="frontWord">Affirm</h2>
+              <button type="button" class="speak-btn" id="frontSpeakBtn" aria-label="영어 발음 듣기">
+                <span aria-hidden="true">🔊</span>
+                <span>발음 듣기</span>
+              </button>
+            </div>
+
+            <div class="flip-hint">카드를 누르거나 Space로 뜻 확인</div>
+          </div>
+
+          <!-- Back -->
+          <div class="card-face card-back">
+            <div class="back-header">
+              <div class="badges-group">
+                <span class="back-word" id="backWord">Affirm</span>
+                <span class="badge badge-day" id="backDayBadge">데이2</span>
+              </div>
+              <button type="button" class="speak-btn speak-btn-sm" id="backSpeakBtn" aria-label="영어 발음 듣기">
+                <span aria-hidden="true">🔊</span>
+                <span>듣기</span>
+              </button>
+            </div>
+
+            <div class="back-sections">
+              <div class="back-block meaning-block">
+                <div class="block-label">뜻</div>
+                <div class="block-value" id="backMeaning"></div>
+              </div>
+              <div class="back-block">
+                <div class="block-label">어원풀이</div>
+                <div class="block-value etymology-value" id="backEtymology"></div>
+              </div>
+              <div class="back-block">
+                <div class="block-label">핵심 이미지 / 연상이미지</div>
+                <div class="block-value image-value" id="backImage"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Completion / Empty State -->
+      <div class="state-card hidden" id="stateCard">
+        <div class="state-emoji" id="stateEmoji">🎉</div>
+        <h2 id="stateTitle">학습을 완료했습니다!</h2>
+        <p id="stateDesc">현재 세트의 모든 단어를 확인했습니다.</p>
+        <div class="summary-chips" id="summaryChips"></div>
+        <div class="state-actions">
+          <button type="button" class="btn-primary hidden" id="stateReviewBtn">모르는 단어만 복습하기</button>
+          <button type="button" class="btn-secondary" id="stateRestartBtn">처음부터 다시 학습</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Study Actions -->
+    <section class="study-actions" aria-label="학습 판정 버튼">
+      <button type="button" class="action-btn btn-again" id="againBtn">
+        <span>다시 보기 (모름)</span>
+        <span class="btn-sub">← 키</span>
+      </button>
+      <button type="button" class="action-btn btn-know" id="knowBtn">
+        <span>외웠음 (앎)</span>
+        <span class="btn-sub">→ 키</span>
+      </button>
+    </section>
+
+    <!-- Keyboard Shortcut Guide -->
+    <footer class="shortcuts-bar" aria-label="키보드 단축키 안내">
+      <span class="shortcut-item"><kbd>Space</kbd> 뒤집기</span>
+      <span class="shortcut-item"><kbd>←</kbd> 다시 보기</span>
+      <span class="shortcut-item"><kbd>→</kbd> 외웠음</span>
+      <span class="shortcut-item"><kbd>S</kbd> 발음 듣기</span>
+    </footer>
+  </main>
+
+  <!-- Data Input Modal -->
+  <dialog class="modal" id="dataModal" aria-labelledby="modalTitle">
+    <div class="modal-header">
+      <h2 id="modalTitle">CSV 데이터 입력</h2>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">
+        아래 형식의 CSV를 붙여넣어 단어를 추가하거나 전체 교체할 수 있습니다. (헤더 줄은 자동으로 건너뜁니다)
+      </p>
+      <div class="modal-code">데이,단어,뜻 개수,어원풀이,뜻,핵심 이미지 / 연상이미지</div>
+      <textarea
+        id="csvInput"
+        class="csv-textarea"
+        placeholder='데이3,Adapt,2,ad(~쪽으로) + apt(맞추다),"적응하다, 각색하다",새로운 환경에 몸을 딱 맞추는 모습'
+      ></textarea>
+      <div class="modal-status" id="modalStatus" role="status"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-ghost-danger" id="restoreDefaultBtn">기본 60단어 복원</button>
+      <div class="modal-footer-right">
+        <button type="button" class="btn-secondary" id="appendCsvBtn">기존에 추가</button>
+        <button type="button" class="btn-primary" id="replaceCsvBtn">전체 교체</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEYS = {
+        VOCA: "voca_flashcard_data_v1",
+        PREFS: "voca_flashcard_prefs_v1"
+      };
+
+      const DEFAULT_VOCA = [
+        { day: "데이2", word: "Affirm", meaningCount: "3", etymology: "af(강조) + firm(단단한)", meaning: "단언하다, 확언하다, 긍정하다, 동의하다", image: "단단한(firm) 도장을 쾅 찍어 확정하는 모습" },
+        { day: "데이2", word: "Assure", meaningCount: "2", etymology: "as(강조) + sure(확실한)", meaning: "보증하다, 확신시키다", image: "확실하다(sure)며 어깨를 토닥여 안심시키는 모습" },
+        { day: "데이2", word: "Attract", meaningCount: "-", etymology: "at(~쪽으로) + tract(끌다)", meaning: "끌어들이다, 끌다", image: "자석이 쇠붙이를 끌어당기는 모습" },
+        { day: "데이2", word: "Censor", meaningCount: "3", etymology: "cens(평가하다/심사하다) + or(사람)", meaning: "(글·영상 등을) 검열하다, 삭제하다; 검열관", image: "가위나 검은색 펜으로 민감한 부분을 지우는 장면" },
+        { day: "데이2", word: "Certainly", meaningCount: "-", etymology: "certain(확실한) + ly(부사)", meaning: "분명히, 확실히", image: "의심의 여지 없이 딱 떨어지는 확신" },
+        { day: "데이2", word: "Complicate", meaningCount: "-", etymology: "com(함께) + plic(접다/꼬다) + ate", meaning: "복잡하게 하다", image: "실타래를 엉키게 만드는 장면" },
+        { day: "데이2", word: "Consist", meaningCount: "2", etymology: "con(함께) + sist(서다)", meaning: "구성되다, 이루어지다, (~에) 있다", image: "여러 조각이 모여 하나의 몸체를 이루는 구조" },
+        { day: "데이2", word: "Contend", meaningCount: "3", etymology: "con(함께) + tend(뻗다/다투다)", meaning: "주장하다, 논쟁하다, 경쟁하다, 다루다", image: "맞서 싸우거나 토론장에서 논점을 부딪히는 장면" },
+        { day: "데이2", word: "Develop", meaningCount: "-", etymology: "de(벗기다) + velop(감싸다)", meaning: "개발하다, 발전하다, 발전시키다", image: "씨앗이 자라거나 사진이 선명하게 떠오르는 과정" },
+        { day: "데이2", word: "Disposal", meaningCount: "-", etymology: "dis(분리) + pos(놓다) + al", meaning: "처리, 처분(권)", image: "다 쓴 물건을 정리해 버리거나 넘기는 권리" },
+        { day: "데이2", word: "Encourage", meaningCount: "2", etymology: "en(넣다) + courage(용기)", meaning: "촉진하다, 장려하다, 응원하다, 격려하다", image: "용기(courage)를 불어넣어 등을 떠미는 모습" },
+        { day: "데이2", word: "Examples", meaningCount: "-", etymology: "ex(밖으로) + ampl(취하다/집다)", meaning: "예, 본보기, 표본", image: "기준이 되는 대표 샘플들" },
+        { day: "데이2", word: "External", meaningCount: "-", etymology: "exter(바깥) + al(형용사)", meaning: "바깥의, 외부의, 표면의", image: "울타리 밖이나 겉면에서 보이는 영역" },
+        { day: "데이2", word: "Fairly", meaningCount: "3", etymology: "fair(공정한/맑은) + ly(부사)", meaning: "꽤, 상당히, 공정하게, 타당하게", image: "저울이 수평을 이루는 공정함에서 확장된 정도" },
+        { day: "데이2", word: "Feat", meaningCount: "-", etymology: "feat(만들다/행하다, fact와 같은 뿌리)", meaning: "위업, 공적", image: "정상에 깃발을 꽂는 놀라운 성취" },
+        { day: "데이2", word: "Form", meaningCount: "2", etymology: "form(형태/틀)", meaning: "형성하다, 구성하다; 형태, 종류, 서식", image: "점토를 빚어 틀을 잡는 모습" },
+        { day: "데이2", word: "Honorable", meaningCount: "-", etymology: "honor(명예) + able(~할 만한)", meaning: "명예로운, 존경할 만한, 고결한", image: "훈장을 달아도 손색없는 품격" },
+        { day: "데이2", word: "Immense", meaningCount: "2", etymology: "im(부정) + mense(재다/측정하다)", meaning: "엄청난, 거대한", image: "재는 것 자체가 무의미할 만큼 거대한 크기" },
+        { day: "데이2", word: "Imminent", meaningCount: "2", etymology: "im(위에) + min(돌출하다/매달리다)", meaning: "눈앞에 닥친, 절박한", image: "머리 위 먹구름이 금방 쏟아질 듯한 긴박함" },
+        { day: "데이2", word: "Infinite", meaningCount: "-", etymology: "in(부정) + fin(끝/한계) + ite", meaning: "무한한, 무한의", image: "끝없이 이어지는 수평선·수열" },
+        { day: "데이2", word: "Marked", meaningCount: "-", etymology: "mark(표시하다) + ed", meaning: "뚜렷한, 두드러진", image: "형광펜으로 표시해 두어 눈에 띄는 흔적" },
+        { day: "데이2", word: "Overall", meaningCount: "2", etymology: "over(위로/전체) + all(모든)", meaning: "전반적인, 종합적인; 전반적으로, 대체로", image: "위에서 내려다본 전체 조감도" },
+        { day: "데이2", word: "Prime", meaningCount: "4", etymology: "prim(첫 번째/가장 좋은)", meaning: "전성기, 절정; 주요한, 최초의, 가장 좋은, 최상의", image: "1번 자리·최고 등급·황금기" },
+        { day: "데이2", word: "Solely", meaningCount: "-", etymology: "sole(유일한/혼자인) + ly(부사)", meaning: "오로지, 단지, 단독으로서", image: "무대 위에 조명 하나와 혼자 서 있는 모습" },
+        { day: "데이2", word: "Suffice", meaningCount: "-", etymology: "suf(충분히/아래서) + fice(만들다)", meaning: "충분하다, 충족시키다", image: "딱 모자라지 않을 만큼 채워지는 선" },
+        { day: "데이2", word: "Tend", meaningCount: "3", etymology: "tend(향하다/뻗다)", meaning: "~하는 경향이 있다, 하기 쉽다, 돌보다, 보살피다", image: "시선과 손길이 한 방향으로 기울어 돌보는 모습" },
+        { day: "데이2", word: "Counteract", meaningCount: "2", etymology: "counter(반대/맞서) + act(행동하다)", meaning: "(효력 등을) 없애다, 대항하다, 거스르다", image: "맞불을 놓거나 카운터 펀치로 효과를 상쇄하는 장면" },
+        { day: "데이2", word: "Enforce", meaningCount: "2", etymology: "en(넣다) + force(힘)", meaning: "(법률 등을) 시행하다, 집행하다, 강제하다", image: "힘을 실어 규칙을 현장에 적용하는 모습" },
+        { day: "데이2", word: "Overwhelm", meaningCount: "-", etymology: "over(위로) + whelm(덮치다/삼키다)", meaning: "압도하다, 제압하다", image: "거대한 파도가 한꺼번에 덮치는 압박감" },
+        { day: "데이2", word: "Reluctant", meaningCount: "-", etymology: "re(뒤로) + luct(씨름하다/저항하다)", meaning: "주저하는, 꺼리는", image: "뒷걸음질 치며 망설이는 태도" },
+
+        { day: "데이1", word: "Advantage", meaningCount: "-", etymology: "ad(앞으로) + vant(앞) + age", meaning: "이점, 이익, 장점", image: "한 걸음 앞서 선점한 유리한 위치" },
+        { day: "데이1", word: "Aspect", meaningCount: "2", etymology: "a(강조) + spect(보다)", meaning: "(사물의) 측면, 외관, 관점", image: "보석을 돌려 볼 때 드러나는 한 면" },
+        { day: "데이1", word: "Associate", meaningCount: "4", etymology: "as(강조) + soci(동료/묶다) + ate", meaning: "연관 짓다, 연상하다, 연합시키다; 동료", image: "실로 두 점을 잇거나 같은 팀으로 묶는 모습" },
+        { day: "데이1", word: "Assume", meaningCount: "2", etymology: "as(~쪽으로) + sume(취하다/잡다)", meaning: "추정하다, (책임 등을) 맡다", image: "증거가 다 모이기 전에 가설을 세우고 떠맡는 모습" },
+        { day: "데이1", word: "Caution", meaningCount: "2", etymology: "caut(조심하다/경계하다) + ion", meaning: "주의하다, 경고하다; 조심, 경고, 주의", image: "위험 표지판을 세워 미리 알리는 신호" },
+        { day: "데이1", word: "Common", meaningCount: "2", etymology: "com(함께) + mun(나누다/의무)", meaning: "일반적인, 보통의, 공통의, 공동의", image: "동네 어디서나 흔히 마주치는 평범함" },
+        { day: "데이1", word: "Complete", meaningCount: "2", etymology: "com(완전히) + plete(채우다)", meaning: "완성하다, 끝마치다; 완전한, 완성된", image: "빈칸 없이 퍼즐 마지막 조각을 끼운 상태" },
+        { day: "데이1", word: "Consider", meaningCount: "-", etymology: "con(함께) + sider(별/관찰하다)", meaning: "고려하다, ~으로 여기다", image: "별을 올려다보듯 차분히 따져보는 숙고" },
+        { day: "데이1", word: "Correspond", meaningCount: "2", etymology: "cor(함께) + respond(대답하다)", meaning: "부합하다, 일치하다, 소식을 주고받다", image: "두 선이나 메시지가 서로 호응하며 맞물리는 모습" },
+        { day: "데이1", word: "Detail", meaningCount: "3", etymology: "de(아래로/완전히) + tail(자르다)", meaning: "상세한 설명, 세부 사항; 상세히 설명하다, 열거하다", image: "확대경으로 구석구석 짚어보는 작은 조각들" },
+        { day: "데이1", word: "Discuss", meaningCount: "-", etymology: "dis(흩어지게) + cuss(흔들다/치다)", meaning: "논의하다, 토론하다", image: "테이블에 둘러앉아 의견을 주고받는 장면" },
+        { day: "데이1", word: "Drastically", meaningCount: "2", etymology: "drast(행동하다/격렬한) + ically", meaning: "급격하게, 과감하게", image: "그래프가 단번에 꺾이는 급격한 변화" },
+        { day: "데이1", word: "Enclose", meaningCount: "2", etymology: "en(안에) + close(닫다)", meaning: "둘러싸다, 동봉하다, 담다", image: "테두리 안에 가두거나 봉투에 넣어 봉하는 모습" },
+        { day: "데이1", word: "Examine", meaningCount: "2", etymology: "ex(밖으로) + amin(저울바늘/재다)", meaning: "조사하다, 검토하다, 시험을 치게 하다", image: "돋보기나 시험지로 꼼꼼히 들여다보는 점검" },
+        { day: "데이1", word: "Explore", meaningCount: "-", etymology: "ex(밖으로) + plore(외치다/찾다)", meaning: "탐험하다, 탐구하다", image: "지도 없는 지형을 직접 걸으며 살피는 여정" },
+        { day: "데이1", word: "Feasible", meaningCount: "2", etymology: "feas(만들다/하다) + ible(가능한)", meaning: "실현 가능한, 실행 가능한, 그럴싸한", image: "설계도대로 실제 제작이 가능한 현실성" },
+        { day: "데이1", word: "Foresee", meaningCount: "-", etymology: "fore(미리/앞을) + see(보다)", meaning: "예견하다, 예상하다", image: "망원경으로 다가올 상황을 미리 내다보는 시선" },
+        { day: "데이1", word: "Harbor", meaningCount: "4", etymology: "her(군대/사람) + ber(피난처/숙소)", meaning: "(생각·계획 등을) 품다, 거처를 주다; 항구, 피난처", image: "폭풍을 피하는 항구에서 마음의 피난처로 확장" },
+        { day: "데이1", word: "Highly", meaningCount: "2", etymology: "high(높은) + ly(부사)", meaning: "매우, 잘, 고도로, 높게", image: "눈금이 꼭대기까지 올라간 높은 평가" },
+        { day: "데이1", word: "Hint", meaningCount: "2", etymology: "hint(넌지시 가리키다/잡다)", meaning: "암시하다, 넌지시 알려주다; 힌트, 암시, 징조", image: "슬쩍 건네는 작은 단서나 눈짓" },
+        { day: "데이1", word: "Indirect", meaningCount: "-", etymology: "in(부정) + direct(직접적인)", meaning: "간접적인, 우회하는", image: "직선도로 대신 돌아가는 우회로" },
+        { day: "데이1", word: "Mandate", meaningCount: "2", etymology: "man(손) + date(주다/맡기다)", meaning: "명령하다, 지시하다; 명령, 지시", image: "공식 문서로 내려보내는 위임·지시" },
+        { day: "데이1", word: "Option", meaningCount: "-", etymology: "opt(선택하다) + ion(명사)", meaning: "선택지, 선택(권)", image: "메뉴판에서 고를 수 있는 선택지" },
+        { day: "데이1", word: "Prevail", meaningCount: "2", etymology: "pre(앞/우세) + vail(힘/가치)", meaning: "유행하다, 널리 퍼지다, 승리하다, 이기다", image: "경쟁 끝내 판세를 장악하고 퍼져나가는 힘" },
+        { day: "데이1", word: "Recur", meaningCount: "-", etymology: "re(다시) + cur(달리다/일어나다)", meaning: "되풀이되다, 재발하다", image: "달력에 같은 날짜가 다시 돌아오는 반복" },
+        { day: "데이1", word: "Size up", meaningCount: "-", etymology: "size(크기) + up(위아래로/완전히)", meaning: "판단하다, 평가하다", image: "위아래로 훑어보며 체급·역량을 가늠하는 시선" },
+        { day: "데이1", word: "Consecutive", meaningCount: "-", etymology: "con(함께) + sec(따르다) + utive", meaning: "잇따른, 연속적인", image: "릴레이 바통이 끊김 없이 이어지는 연속" },
+        { day: "데이1", word: "Embed", meaningCount: "2", etymology: "em(안에) + bed(침대/바닥)", meaning: "끼워 넣다, 꽂다, (생각 등을) 깊이 새기다", image: "단단한 지반에 말뚝을 깊숙이 박아 넣는 모습" },
+        { day: "데이1", word: "Overturn", meaningCount: "-", etymology: "over(위로/넘어서) + turn(돌리다)", meaning: "뒤집다, 뒤집히다, 넘어뜨리다", image: "판이나 테이블을 통째로 뒤집어엎는 충격" },
+        { day: "데이1", word: "Tangible", meaningCount: "2", etymology: "tang(만지다) + ible(가능한)", meaning: "실제의, 실체가 있는, 명백한, 확실한", image: "손끝으로 만져져 실체가 확인되는 물건" }
+      ];
+
+      // Assign stable IDs to cards
+      function withIds(list) {
+        return list.map((item, idx) => ({
+          id: `${item.day}::${item.word}::${idx}`,
+          day: String(item.day || "").trim(),
+          word: String(item.word || "").trim(),
+          meaningCount: String(item.meaningCount ?? "").trim(),
+          etymology: String(item.etymology || "").trim(),
+          meaning: String(item.meaning || "").trim(),
+          image: String(item.image || "").trim()
+        }));
+      }
+
+      // Safe localStorage helpers
+      function loadStoredVoca() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.VOCA);
+          if (!raw) return withIds(DEFAULT_VOCA);
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return withIds(parsed);
+        } catch (_) {}
+        return withIds(DEFAULT_VOCA);
+      }
+
+      function saveStoredVoca(cards) {
+        try {
+          const plain = cards.map(({ day, word, meaningCount, etymology, meaning, image }) => ({
+            day, word, meaningCount, etymology, meaning, image
+          }));
+          localStorage.setItem(STORAGE_KEYS.VOCA, JSON.stringify(plain));
+        } catch (_) {}
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.PREFS);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              autoSpeak: Boolean(p.autoSpeak),
+              rate: [0.8, 1, 1.2].includes(Number(p.rate)) ? Number(p.rate) : 1
+            };
+          }
+        } catch (_) {}
+        return { autoSpeak: false, rate: 1 };
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify({
+            autoSpeak: state.autoSpeak,
+            rate: state.speechRate
+          }));
+        } catch (_) {}
+      }
+
+      // App State
+      const prefs = loadPrefs();
+      const state = {
+        allCards: loadStoredVoca(),
+        selectedDay: "전체",
+        reviewOnly: false,
+        deck: [],
+        index: 0,
+        isFlipped: false,
+        knownIds: new Set(),
+        unknownIds: new Set(),
+        autoSpeak: prefs.autoSpeak,
+        speechRate: prefs.rate,
+        voices: [],
+        hasInteracted: false
+      };
+
+      // DOM Elements
+      const el = {
+        dayFilters: document.getElementById("dayFilters"),
+        reviewModeBtn: document.getElementById("reviewModeBtn"),
+        unknownCountBadge: document.getElementById("unknownCountBadge"),
+        autoSpeakSwitch: document.getElementById("autoSpeakSwitch"),
+        speedBtns: Array.from(document.querySelectorAll(".speed-btn")),
+        shuffleBtn: document.getElementById("shuffleBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        openModalBtn: document.getElementById("openModalBtn"),
+
+        progressText: document.getElementById("progressText"),
+        knownStat: document.getElementById("knownStat"),
+        againStat: document.getElementById("againStat"),
+        progressBar: document.getElementById("progressBar"),
+        progressFill: document.getElementById("progressFill"),
+
+        cardScene: document.getElementById("cardScene"),
+        frontDayBadge: document.getElementById("frontDayBadge"),
+        frontCountBadge: document.getElementById("frontCountBadge"),
+        frontReviewBadge: document.getElementById("frontReviewBadge"),
+        prevBtn: document.getElementById("prevBtn"),
+        frontWord: document.getElementById("frontWord"),
+        frontSpeakBtn: document.getElementById("frontSpeakBtn"),
+
+        backWord: document.getElementById("backWord"),
+        backDayBadge: document.getElementById("backDayBadge"),
+        backSpeakBtn: document.getElementById("backSpeakBtn"),
+        backMeaning: document.getElementById("backMeaning"),
+        backEtymology: document.getElementById("backEtymology"),
+        backImage: document.getElementById("backImage"),
+
+        stateCard: document.getElementById("stateCard"),
+        stateEmoji: document.getElementById("stateEmoji"),
+        stateTitle: document.getElementById("stateTitle"),
+        stateDesc: document.getElementById("stateDesc"),
+        summaryChips: document.getElementById("summaryChips"),
+        stateReviewBtn: document.getElementById("stateReviewBtn"),
+        stateRestartBtn: document.getElementById("stateRestartBtn"),
+
+        againBtn: document.getElementById("againBtn"),
+        knowBtn: document.getElementById("knowBtn"),
+
+        dataModal: document.getElementById("dataModal"),
+        closeModalBtn: document.getElementById("closeModalBtn"),
+        csvInput: document.getElementById("csvInput"),
+        modalStatus: document.getElementById("modalStatus"),
+        restoreDefaultBtn: document.getElementById("restoreDefaultBtn"),
+        appendCsvBtn: document.getElementById("appendCsvBtn"),
+        replaceCsvBtn: document.getElementById("replaceCsvBtn"),
+
+        toast: document.getElementById("toast")
+      };
+
+      // Toast notification
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2000);
+      }
+
+      // Web Speech API
+      function loadVoices() {
+        if (!("speechSynthesis" in window)) return;
+        state.voices = window.speechSynthesis.getVoices() || [];
+      }
+
+      if ("speechSynthesis" in window) {
+        loadVoices();
+        window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+      }
+
+      function pickEnglishVoice() {
+        if (!state.voices.length) loadVoices();
+        const enUS = state.voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en-us"));
+        if (enUS.length) {
+          const preferred = enUS.find(v => /samantha|alex|google us english|aria|jenny|natural/i.test(v.name));
+          return preferred || enUS[0];
+        }
+        return state.voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
+      }
+
+      function setSpeakHighlight(active) {
+        el.frontSpeakBtn.classList.toggle("speaking", active);
+        el.backSpeakBtn.classList.toggle("speaking", active);
+      }
+
+      function speakWord(word) {
+        if (!word) return;
+        if (!("speechSynthesis" in window)) {
+          showToast("이 브라우저는 음성 발음 기능을 지원하지 않습니다.");
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(word);
+          utterance.lang = "en-US";
+          utterance.rate = state.speechRate;
+          const voice = pickEnglishVoice();
+          if (voice) utterance.voice = voice;
+
+          utterance.onstart = () => setSpeakHighlight(true);
+          utterance.onend = () => setSpeakHighlight(false);
+          utterance.onerror = () => setSpeakHighlight(false);
+
+          window.speechSynthesis.speak(utterance);
+        } catch (_) {
+          setSpeakHighlight(false);
+        }
+      }
+
+      // Deck Management
+      function getUniqueDays() {
+        const seen = new Set();
+        const days = [];
+        for (const card of state.allCards) {
+          if (card.day && !seen.has(card.day)) {
+            seen.add(card.day);
+            days.push(card.day);
+          }
+        }
+        return days;
+      }
+
+      function getFilteredBaseCards() {
+        if (state.selectedDay === "전체") return [...state.allCards];
+        return state.allCards.filter(c => c.day === state.selectedDay);
+      }
+
+      function rebuildDeck({ keepReviewMode = false, resetProgress = false } = {}) {
+        if (!keepReviewMode) state.reviewOnly = false;
+        if (resetProgress) {
+          state.knownIds.clear();
+          state.unknownIds.clear();
+        }
+
+        const base = getFilteredBaseCards();
+        if (state.reviewOnly) {
+          state.deck = base.filter(c => state.unknownIds.has(c.id));
+        } else {
+          state.deck = base;
+        }
+
+        state.index = 0;
+        state.isFlipped = false;
+        renderAll(true);
+      }
+
+      function shuffleDeck() {
+        if (state.deck.length <= 1) {
+          showToast("섞을 카드가 충분하지 않습니다.");
+          return;
+        }
+        // Fisher-Yates shuffle
+        for (let i = state.deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [state.deck[i], state.deck[j]] = [state.deck[j], state.deck[i]];
+        }
+        state.index = 0;
+        state.isFlipped = false;
+        renderAll(true);
+        showToast("카드를 섞었습니다.");
+      }
+
+      // Render Functions
+      function renderDayFilters() {
+        const days = ["전체", ...getUniqueDays()];
+        if (!days.includes(state.selectedDay)) {
+          state.selectedDay = "전체";
+        }
+
+        el.dayFilters.innerHTML = "";
+        for (const day of days) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "filter-pill";
+          btn.textContent = day;
+          btn.setAttribute("aria-pressed", String(state.selectedDay === day && !state.reviewOnly));
+          btn.addEventListener("click", () => {
+            state.hasInteracted = true;
+            state.selectedDay = day;
+            state.reviewOnly = false;
+            rebuildDeck({ keepReviewMode: false, resetProgress: false });
+          });
+          el.dayFilters.appendChild(btn);
+        }
+      }
+
+      function renderControls() {
+        const baseIds = new Set(getFilteredBaseCards().map(c => c.id));
+        const unknownInScope = Array.from(state.unknownIds).filter(id => baseIds.has(id)).length;
+
+        el.unknownCountBadge.textContent = `(${unknownInScope})`;
+        el.reviewModeBtn.disabled = unknownInScope === 0 && !state.reviewOnly;
+        el.reviewModeBtn.setAttribute("aria-pressed", String(state.reviewOnly));
+
+        el.autoSpeakSwitch.setAttribute("aria-checked", String(state.autoSpeak));
+        for (const btn of el.speedBtns) {
+          btn.setAttribute("aria-pressed", String(Number(btn.dataset.rate) === state.speechRate));
+        }
+      }
+
+      function renderProgress() {
+        const total = state.deck.length;
+        const deckIds = new Set(state.deck.map(c => c.id));
+        const knownCount = Array.from(state.knownIds).filter(id => deckIds.has(id)).length;
+        const againCount = Array.from(state.unknownIds).filter(id => deckIds.has(id)).length;
+
+        el.knownStat.textContent = `외웠음 ${knownCount}`;
+        el.againStat.textContent = `다시 보기 ${againCount}`;
+
+        if (total === 0) {
+          el.progressText.textContent = "0 / 0";
+          el.progressFill.style.width = "0%";
+          el.progressBar.setAttribute("aria-valuenow", "0");
+          return;
+        }
+
+        const isDone = state.index >= total;
+        const currentDisplay = isDone ? total : state.index + 1;
+        const pct = Math.round((isDone ? total : state.index) / total * 100);
+
+        el.progressText.textContent = `${currentDisplay} / ${total}`;
+        el.progressFill.style.width = `${isDone ? 100 : Math.max(pct, Math.round((1 / total) * 100))}%`;
+        el.progressBar.setAttribute("aria-valuenow", String(isDone ? 100 : pct));
+      }
+
+      function renderCard(triggerAutoSpeak = false) {
+        const total = state.deck.length;
+        const isDone = total === 0 || state.index >= total;
+
+        el.cardScene.classList.toggle("hidden", isDone);
+        el.stateCard.classList.toggle("hidden", !isDone);
+        el.againBtn.disabled = isDone;
+        el.knowBtn.disabled = isDone;
+
+        if (isDone) {
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          renderStateCard();
+          return;
+        }
+
+        const card = state.deck[state.index];
+        el.cardScene.classList.toggle("is-flipped", state.isFlipped);
+
+        el.frontDayBadge.textContent = card.day || "단어";
+        el.backDayBadge.textContent = card.day || "단어";
+
+        const parsedCount = Number(card.meaningCount);
+        const hasValidCount = card.meaningCount !== "" && !Number.isNaN(parsedCount) && parsedCount > 0;
+        if (hasValidCount) {
+          el.frontCountBadge.textContent = `뜻 ${parsedCount}개`;
+          el.frontCountBadge.classList.remove("hidden");
+        } else {
+          el.frontCountBadge.classList.add("hidden");
+        }
+
+        el.frontReviewBadge.classList.toggle("hidden", !state.reviewOnly);
+        el.prevBtn.disabled = state.index === 0;
+
+        el.frontWord.textContent = card.word;
+        el.backWord.textContent = card.word;
+        el.backMeaning.textContent = card.meaning || "-";
+        el.backEtymology.textContent = card.etymology || "-";
+        el.backImage.textContent = card.image || "-";
+
+        if (triggerAutoSpeak && state.autoSpeak) {
+          // Small delay so card transition feels crisp before audio starts
+          setTimeout(() => {
+            const current = state.deck[state.index];
+            if (current && current.id === card.id) {
+              speakWord(card.word);
+            }
+          }, 120);
+        }
+      }
+
+      function renderStateCard() {
+        const baseIds = new Set(getFilteredBaseCards().map(c => c.id));
+        const unknownInScope = Array.from(state.unknownIds).filter(id => baseIds.has(id)).length;
+        const knownInScope = Array.from(state.knownIds).filter(id => baseIds.has(id)).length;
+
+        if (state.deck.length === 0) {
+          el.stateEmoji.textContent = state.reviewOnly ? "✨" : "📭";
+          el.stateTitle.textContent = state.reviewOnly ? "복습할 모르는 단어가 없습니다!" : "표시할 단어가 없습니다";
+          el.stateDesc.textContent = state.reviewOnly
+            ? "모든 단어를 외웠습니다. 전체 학습으로 돌아가 보세요."
+            : "상단의 '＋ 데이터' 버튼으로 CSV 단어를 추가해 보세요.";
+          el.summaryChips.innerHTML = "";
+          el.stateReviewBtn.classList.add("hidden");
+          el.stateRestartBtn.textContent = state.reviewOnly ? "전체 카드로 돌아가기" : "처음부터 다시";
+          return;
+        }
+
+        el.stateEmoji.textContent = unknownInScope === 0 ? "🎉" : "👏";
+        el.stateTitle.textContent = state.reviewOnly
+          ? "모르는 단어 복습을 마쳤습니다!"
+          : `${state.selectedDay} 학습을 완료했습니다!`;
+        el.stateDesc.textContent = unknownInScope > 0
+          ? `다시 보기로 표시한 ${unknownInScope}개 단어를 바로 복습해 보세요.`
+          : "모든 단어를 완벽하게 체크했습니다!";
+
+        el.summaryChips.innerHTML = `
+          <span class="summary-chip known">외웠음 ${knownInScope}개</span>
+          <span class="summary-chip again">다시 보기 ${unknownInScope}개</span>
+        `;
+
+        if (unknownInScope > 0) {
+          el.stateReviewBtn.textContent = `모르는 단어만 복습하기 (${unknownInScope})`;
+          el.stateReviewBtn.classList.remove("hidden");
+        } else {
+          el.stateReviewBtn.classList.add("hidden");
+        }
+        el.stateRestartBtn.textContent = "처음부터 다시 학습";
+      }
+
+      function renderAll(triggerAutoSpeak = false) {
+        renderDayFilters();
+        renderControls();
+        renderProgress();
+        renderCard(triggerAutoSpeak);
+      }
+
+      // Study Actions
+      function flipCard() {
+        if (state.index >= state.deck.length) return;
+        state.hasInteracted = true;
+        state.isFlipped = !state.isFlipped;
+        el.cardScene.classList.toggle("is-flipped", state.isFlipped);
+      }
+
+      function markCard(isKnown) {
+        if (state.index >= state.deck.length) return;
+        state.hasInteracted = true;
+        const card = state.deck[state.index];
+
+        if (isKnown) {
+          state.knownIds.add(card.id);
+          state.unknownIds.delete(card.id);
+        } else {
+          state.unknownIds.add(card.id);
+          state.knownIds.delete(card.id);
+        }
+
+        state.index += 1;
+        state.isFlipped = false;
+        renderAll(true);
+      }
+
+      function goPrevCard() {
+        if (state.index <= 0) return;
+        state.hasInteracted = true;
+        state.index -= 1;
+        state.isFlipped = false;
+        renderAll(true);
+      }
+
+      // RFC-4180 style CSV Parser (handles quoted fields, commas & escaped quotes)
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        const clean = text.replace(/^\uFEFF/, "");
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ",") {
+              row.push(field.trim());
+              field = "";
+            } else if (ch === "\r" && next === "\n") {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = "";
+              i++;
+            } else if (ch === "\n" || ch === "\r") {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = "";
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          rows.push(row);
+        }
+
+        const nonEmpty = rows.filter(r => r.some(cell => cell !== ""));
+        if (nonEmpty.length === 0) return [];
+
+        // Skip header row if detected
+        const first = nonEmpty[0].map(c => c.replace(/\s+/g, ""));
+        const startIdx = (first[0] === "데이" && first[1] === "단어") ? 1 : 0;
+
+        const items = [];
+        for (let i = startIdx; i < nonEmpty.length; i++) {
+          const cols = nonEmpty[i];
+          if (cols.length < 2) continue;
+          const day = cols[0] || "사용자";
+          const word = cols[1] || "";
+          if (!word) continue;
+          items.push({
+            day,
+            word,
+            meaningCount: cols[2] ?? "-",
+            etymology: cols[3] ?? "",
+            meaning: cols[4] ?? "",
+            image: cols[5] ?? ""
+          });
+        }
+        return items;
+      }
+
+      // Event Listeners
+      el.cardScene.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        flipCard();
+      });
+
+      el.cardScene.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          flipCard();
+        }
+      });
+
+      el.frontSpeakBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.hasInteracted = true;
+        const card = state.deck[state.index];
+        if (card) speakWord(card.word);
+      });
+
+      el.backSpeakBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.hasInteracted = true;
+        const card = state.deck[state.index];
+        if (card) speakWord(card.word);
+      });
+
+      el.prevBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goPrevCard();
+      });
+
+      el.againBtn.addEventListener("click", () => markCard(false));
+      el.knowBtn.addEventListener("click", () => markCard(true));
+
+      el.shuffleBtn.addEventListener("click", () => {
+        state.hasInteracted = true;
+        shuffleDeck();
+      });
+
+      el.resetBtn.addEventListener("click", () => {
+        state.hasInteracted = true;
+        rebuildDeck({ keepReviewMode: false, resetProgress: true });
+        showToast("처음부터 다시 시작합니다.");
+      });
+
+      el.reviewModeBtn.addEventListener("click", () => {
+        state.hasInteracted = true;
+        state.reviewOnly = !state.reviewOnly;
+        rebuildDeck({ keepReviewMode: true, resetProgress: false });
+        showToast(state.reviewOnly ? "모르는 단어만 복습합니다." : "전체 단어 모드로 돌아갑니다.");
+      });
+
+      el.stateReviewBtn.addEventListener("click", () => {
+        state.hasInteracted = true;
+        state.reviewOnly = true;
+        rebuildDeck({ keepReviewMode: true, resetProgress: false });
+      });
+
+      el.stateRestartBtn.addEventListener("click", () => {
+        state.hasInteracted = true;
+        if (state.reviewOnly && state.deck.length === 0) {
+          state.reviewOnly = false;
+          rebuildDeck({ keepReviewMode: false, resetProgress: false });
+        } else {
+          rebuildDeck({ keepReviewMode: state.reviewOnly, resetProgress: false });
+        }
+      });
+
+      el.autoSpeakSwitch.addEventListener("click", () => {
+        state.hasInteracted = true;
+        state.autoSpeak = !state.autoSpeak;
+        savePrefs();
+        renderControls();
+        showToast(state.autoSpeak ? "자동 발음 켜짐" : "자동 발음 꺼짐");
+        if (state.autoSpeak && state.deck[state.index]) {
+          speakWord(state.deck[state.index].word);
+        }
+      });
+
+      for (const btn of el.speedBtns) {
+        btn.addEventListener("click", () => {
+          state.hasInteracted = true;
+          state.speechRate = Number(btn.dataset.rate);
+          savePrefs();
+          renderControls();
+          const card = state.deck[state.index];
+          if (card) speakWord(card.word);
+        });
+      }
+
+      // Keyboard Shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (el.dataModal.open) return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (e.code === "Space") {
+          e.preventDefault();
+          flipCard();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          if (e.shiftKey) {
+            goPrevCard();
+          } else {
+            markCard(false);
+          }
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          markCard(true);
+        } else if (e.key === "s" || e.key === "S") {
+          e.preventDefault();
+          const card = state.deck[state.index];
+          if (card) speakWord(card.word);
+        }
+      });
+
+      // Modal Events
+      function openModal() {
+        el.modalStatus.textContent = "";
+        el.modalStatus.className = "modal-status";
+        el.dataModal.showModal();
+        el.csvInput.focus();
+      }
+
+      el.openModalBtn.addEventListener("click", openModal);
+      el.closeModalBtn.addEventListener("click", () => el.dataModal.close());
+      el.dataModal.addEventListener("click", (e) => {
+        if (e.target === el.dataModal) el.dataModal.close();
+      });
+
+      function handleCsvImport(mode) {
+        const raw = el.csvInput.value.trim();
+        if (!raw) {
+          el.modalStatus.textContent = "CSV 데이터를 먼저 붙여넣어 주세요.";
+          el.modalStatus.className = "modal-status error";
+          return;
+        }
+        const parsed = parseCSV(raw);
+        if (parsed.length === 0) {
+          el.modalStatus.textContent = "유효한 단어 행을 찾지 못했습니다. 쉼표(,) 형식을 확인해 주세요.";
+          el.modalStatus.className = "modal-status error";
+          return;
+        }
+
+        if (mode === "replace") {
+          state.allCards = withIds(parsed);
+          state.selectedDay = "전체";
+          state.knownIds.clear();
+          state.unknownIds.clear();
+        } else {
+          state.allCards = withIds([...state.allCards, ...parsed]);
+        }
+
+        saveStoredVoca(state.allCards);
+        el.csvInput.value = "";
+        el.dataModal.close();
+        rebuildDeck({ keepReviewMode: false, resetProgress: false });
+        showToast(mode === "replace"
+          ? `${parsed.length}개 단어로 교체했습니다.`
+          : `${parsed.length}개 단어를 추가했습니다.`);
+      }
+
+      el.appendCsvBtn.addEventListener("click", () => handleCsvImport("append"));
+      el.replaceCsvBtn.addEventListener("click", () => handleCsvImport("replace"));
+
+      el.restoreDefaultBtn.addEventListener("click", () => {
+        state.allCards = withIds(DEFAULT_VOCA);
+        saveStoredVoca(state.allCards);
+        state.selectedDay = "전체";
+        el.dataModal.close();
+        rebuildDeck({ keepReviewMode: false, resetProgress: true });
+        showToast("기본 60개 단어로 복원했습니다.");
+      });
+
+      // Initial render
+      rebuildDeck({ keepReviewMode: false, resetProgress: false });
+    })();
+  </script>
+</body>
+</html>
