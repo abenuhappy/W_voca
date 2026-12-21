@@ -445,6 +445,85 @@
       line-height: 1.5;
     }
 
+    .meaning-value.is-masked-mode {
+      line-height: 1.85;
+    }
+
+    .meaning-chip {
+      display: inline-block;
+      font: inherit;
+      letter-spacing: inherit;
+      text-align: left;
+      border-radius: 6px;
+      padding: 1px 0;
+      color: var(--text);
+      background: transparent;
+      vertical-align: baseline;
+      transition: background-color 0.15s ease, color 0.15s ease, padding 0.15s ease;
+    }
+
+    .meaning-chip.is-masked {
+      background: #e5e7eb;
+      color: transparent;
+      padding: 1px 8px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .meaning-chip.is-masked:hover {
+      background: #d1d5db;
+    }
+
+    .meaning-sep {
+      color: var(--text);
+      font-weight: 700;
+      margin-right: 5px;
+    }
+
+    .hint-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 15px;
+      border-top: 1px solid var(--border-light);
+      cursor: pointer;
+    }
+
+    .hint-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 4px;
+      background: #e86b24;
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .hint-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 4px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .hint-toggle-btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .hint-content.is-under-hint {
+      padding-top: 14px;
+    }
+
     .etymology-value {
       font-size: 1rem;
       font-weight: 500;
@@ -1104,13 +1183,19 @@
                 <div class="section-label">뜻</div>
                 <div class="meaning-value" id="backMeaning"></div>
               </div>
-              <div class="back-section">
-                <div class="section-label">어원풀이</div>
-                <div class="etymology-value" id="backEtymology"></div>
+              <div class="hint-bar" id="hintBar">
+                <span class="hint-badge">HINT</span>
+                <button type="button" class="hint-toggle-btn" id="hintToggleBtn" aria-expanded="false" aria-controls="hintContent">보기</button>
               </div>
-              <div class="back-section">
-                <div class="section-label">연상 이미지</div>
-                <div class="image-value" id="backImage"></div>
+              <div class="hint-content" id="hintContent">
+                <div class="back-section" id="backEtymologySection">
+                  <div class="section-label">어원풀이</div>
+                  <div class="etymology-value" id="backEtymology"></div>
+                </div>
+                <div class="back-section">
+                  <div class="section-label">연상 이미지</div>
+                  <div class="image-value" id="backImage"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -1362,7 +1447,8 @@
         autoSpeak: prefs.autoSpeak,
         speechRate: prefs.rate,
         voices: [],
-        sheetOpen: false
+        sheetOpen: false,
+        hintOpen: false
       };
 
       const el = {
@@ -1392,6 +1478,10 @@
         backAnswerWord: document.getElementById("backAnswerWord"),
         backMeaningSection: document.getElementById("backMeaningSection"),
         backMeaning: document.getElementById("backMeaning"),
+        hintBar: document.getElementById("hintBar"),
+        hintToggleBtn: document.getElementById("hintToggleBtn"),
+        hintContent: document.getElementById("hintContent"),
+        backEtymologySection: document.getElementById("backEtymologySection"),
         backEtymology: document.getElementById("backEtymology"),
         backImage: document.getElementById("backImage"),
 
@@ -1615,6 +1705,77 @@
         el.progressBar.setAttribute("aria-valuenow", String(pct));
       }
 
+      function splitMeanings(text) {
+        const str = String(text || "").trim();
+        if (!str || str === "-") return [{ text: str || "-", sep: "" }];
+        const tokens = [];
+        let buf = "";
+        let depth = 0;
+
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          if (ch === "(") depth++;
+          else if (ch === ")" && depth > 0) depth--;
+
+          if (depth === 0 && (ch === "," || ch === ";")) {
+            if (buf.trim()) {
+              tokens.push({ text: buf.trim(), sep: ch });
+            }
+            buf = "";
+          } else {
+            buf += ch;
+          }
+        }
+        if (buf.trim()) {
+          tokens.push({ text: buf.trim(), sep: "" });
+        }
+        return tokens.length ? tokens : [{ text: str, sep: "" }];
+      }
+
+      function renderMaskedMeanings(meaningText) {
+        el.backMeaning.innerHTML = "";
+        el.backMeaning.classList.add("is-masked-mode");
+        const tokens = splitMeanings(meaningText);
+
+        tokens.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "meaning-chip is-masked";
+          btn.textContent = item.text;
+          btn.setAttribute("aria-label", "뜻 확인하기");
+          btn.setAttribute("aria-pressed", "false");
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isMasked = btn.classList.toggle("is-masked");
+            btn.setAttribute("aria-pressed", String(!isMasked));
+          });
+          el.backMeaning.appendChild(btn);
+
+          if (item.sep) {
+            const sep = document.createElement("span");
+            sep.className = "meaning-sep";
+            sep.textContent = item.sep;
+            el.backMeaning.appendChild(sep);
+          }
+        });
+      }
+
+      function updateHintVisibility() {
+        const isReverse = state.direction === "ko-en";
+        if (isReverse) {
+          el.hintBar.classList.add("hidden");
+          el.hintContent.classList.remove("hidden", "is-under-hint");
+          el.backEtymologySection.classList.remove("is-first");
+        } else {
+          el.hintBar.classList.remove("hidden");
+          el.hintToggleBtn.textContent = state.hintOpen ? "닫기" : "보기";
+          el.hintToggleBtn.setAttribute("aria-expanded", String(state.hintOpen));
+          el.hintContent.classList.toggle("hidden", !state.hintOpen);
+          el.hintContent.classList.add("is-under-hint");
+          el.backEtymologySection.classList.add("is-first");
+        }
+      }
+
       function renderCard(triggerAutoSpeak = false) {
         const total = state.deck.length;
         const isDone = total === 0 || state.index >= total;
@@ -1656,15 +1817,24 @@
         el.flipHint.textContent = isReverse ? "탭하여 영어 단어 보기" : "탭하여 뜻 보기";
 
         // Back content
+        state.hintOpen = false;
         el.backWord.textContent = card.word;
         el.backWord.classList.toggle("hidden", isReverse);
         el.backWordSection.classList.toggle("hidden", !isReverse);
         el.backWordSection.classList.toggle("is-first", isReverse);
         el.backMeaningSection.classList.toggle("is-first", !isReverse);
         el.backAnswerWord.textContent = card.word;
-        el.backMeaning.textContent = card.meaning || "-";
+
+        if (isReverse) {
+          el.backMeaning.classList.remove("is-masked-mode");
+          el.backMeaning.textContent = card.meaning || "-";
+        } else {
+          renderMaskedMeanings(card.meaning || "-");
+        }
+
         el.backEtymology.textContent = card.etymology || "-";
         el.backImage.textContent = card.image || "-";
+        updateHintVisibility();
 
         // Auto-speak: on front for en-ko, on flip-to-back for ko-en
         if (triggerAutoSpeak && state.autoSpeak && !isReverse) {
@@ -1868,6 +2038,12 @@
         e.stopPropagation();
         const card = state.deck[state.index];
         if (card) speakWord(card.word);
+      });
+
+      el.hintBar.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.hintOpen = !state.hintOpen;
+        updateHintVisibility();
       });
 
       el.prevBtn.addEventListener("click", goPrevCard);
