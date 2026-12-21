@@ -6,41 +6,26 @@
   <title>영단어 플래시카드</title>
   <style>
     :root {
-      --bg: #f4f6fa;
+      --bg: #f7f7f8;
       --surface: #ffffff;
-      --surface-subtle: #f8fafc;
-      --surface-tint: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
+      --surface-muted: #f3f4f6;
+      --border: #e5e7eb;
+      --border-light: #f0f1f4;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #8b92a1;
 
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --primary-soft: #eef2ff;
-      --primary-text: #3730a3;
+      /* Single Accent Color */
+      --accent: #16794c;
+      --accent-hover: #12633e;
+      --accent-soft: #ecf7f1;
 
-      --know: #059669;
-      --know-hover: #047857;
-      --know-soft: #ecfdf5;
-      --know-border: #a7f3d0;
-
-      --again: #d97706;
-      --again-hover: #b45309;
-      --again-soft: #fffbeb;
-      --again-border: #fde68a;
-
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.09), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
-      --shadow-lg: 0 20px 40px -15px rgba(15, 23, 42, 0.12), 0 6px 16px -6px rgba(15, 23, 42, 0.05);
+      --shadow-card: 0 2px 12px rgba(17, 24, 39, 0.04), 0 1px 2px rgba(17, 24, 39, 0.03);
+      --shadow-pill: 0 1px 3px rgba(17, 24, 39, 0.08);
+      --shadow-sheet: 0 -8px 32px rgba(17, 24, 39, 0.12);
 
       --radius-card: 24px;
-      --radius-lg: 16px;
-      --radius-md: 12px;
+      --radius-sheet: 24px;
       --radius-pill: 999px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
     }
@@ -56,14 +41,13 @@
       color: var(--text);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
-      min-height: 100dvh;
+      height: 100%;
     }
 
     body {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      justify-content: center;
+      min-height: 100dvh;
     }
 
     button {
@@ -72,288 +56,117 @@
       border: none;
       background: none;
       color: inherit;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
     button:focus-visible,
-    input:focus-visible,
     textarea:focus-visible,
     .card-scene:focus-visible {
-      outline: 2.5px solid var(--primary);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
     .app {
       width: 100%;
-      max-width: 640px;
+      max-width: 460px;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
+      padding: max(16px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
       gap: 14px;
-      flex: 1;
+      position: relative;
     }
 
-    /* Header */
+    /* Top Bar (Single Row) */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .brand {
-      display: flex;
+    .scope-btn {
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
-    .brand-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
+    .scope-btn:hover {
+      background: var(--surface-muted);
+    }
+
+    .scope-btn.is-review {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .scope-btn svg {
+      width: 14px;
+      height: 14px;
+      color: var(--text-secondary);
+    }
+
+    .settings-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
       display: grid;
       place-items: center;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.02em;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .icon-text-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 7px 11px;
-      border-radius: var(--radius-md);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      font-size: 0.82rem;
-      font-weight: 600;
-      box-shadow: var(--shadow-sm);
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-    }
-
-    .icon-text-btn:hover {
-      background: var(--surface-subtle);
-      border-color: var(--border-strong);
       color: var(--text);
+      transition: background-color 0.15s ease;
     }
 
-    .icon-text-btn:active {
-      transform: scale(0.98);
+    .settings-btn:hover {
+      background: var(--surface-muted);
     }
 
-    /* Controls Panel */
-    .controls-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      box-shadow: var(--shadow-sm);
+    .settings-btn svg {
+      width: 17px;
+      height: 17px;
     }
 
-    .controls-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .day-filters {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .filter-pill {
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: var(--surface-tint);
-      transition: all 0.15s ease;
-    }
-
-    .filter-pill:hover {
-      background: var(--border);
-      color: var(--text);
-    }
-
-    .filter-pill[aria-pressed="true"] {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
-    }
-
-    .review-pill {
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--again-hover);
-      background: var(--again-soft);
-      border: 1px solid var(--again-border);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.15s ease;
-    }
-
-    .review-pill:hover:not(:disabled) {
-      background: #fef3c7;
-    }
-
-    .review-pill[aria-pressed="true"] {
-      background: var(--again);
-      color: #fff;
-      border-color: var(--again);
-    }
-
-    .review-pill:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .speech-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-top: 9px;
-      border-top: 1px solid var(--surface-tint);
-    }
-
-    .toggle-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .switch-btn {
-      position: relative;
-      width: 40px;
-      height: 22px;
-      border-radius: var(--radius-pill);
-      background: var(--border-strong);
-      transition: background-color 0.2s ease;
-      padding: 0;
-      flex-shrink: 0;
-    }
-
-    .switch-btn::after {
-      content: "";
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
-      transition: transform 0.2s ease;
-    }
-
-    .switch-btn[aria-checked="true"] {
-      background: var(--primary);
-    }
-
-    .switch-btn[aria-checked="true"]::after {
-      transform: translateX(18px);
-    }
-
-    .speed-group {
-      display: inline-flex;
-      align-items: center;
-      background: var(--surface-tint);
-      padding: 3px;
-      border-radius: 10px;
-      gap: 2px;
-    }
-
-    .speed-label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-right: 4px;
-      padding-left: 4px;
-    }
-
-    .speed-btn {
-      padding: 4px 9px;
-      border-radius: 7px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      transition: all 0.15s ease;
-    }
-
-    .speed-btn[aria-pressed="true"] {
-      background: var(--surface);
-      color: var(--primary);
-      box-shadow: var(--shadow-sm);
-    }
-
-    /* Progress Bar */
+    /* Progress Section */
     .progress-wrap {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .progress-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.83rem;
-      color: var(--text-secondary);
-      font-weight: 600;
+      font-size: 0.84rem;
+    }
+
+    .progress-count {
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
     }
 
     .progress-stats {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.79rem;
-    }
-
-    .stat-known {
-      color: var(--know);
-    }
-
-    .stat-again {
-      color: var(--again-hover);
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.82rem;
     }
 
     .progress-track {
       width: 100%;
-      height: 8px;
+      height: 3px;
       background: var(--border);
       border-radius: var(--radius-pill);
       overflow: hidden;
@@ -362,7 +175,7 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #6366f1, #4f46e5);
+      background: var(--accent);
       border-radius: var(--radius-pill);
       transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -372,14 +185,13 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      min-height: 360px;
-      position: relative;
+      min-height: 400px;
     }
 
     .card-scene {
       width: 100%;
-      height: 390px;
+      flex: 1;
+      min-height: 400px;
       perspective: 1200px;
       cursor: pointer;
       user-select: none;
@@ -391,7 +203,7 @@
       width: 100%;
       height: 100%;
       transform-style: preserve-3d;
-      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
       border-radius: var(--radius-card);
     }
 
@@ -405,102 +217,45 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       background: var(--surface);
-      border: 1px solid rgba(226, 232, 240, 0.9);
+      border: 1px solid var(--border-light);
       border-radius: var(--radius-card);
-      box-shadow: var(--shadow-lg);
-      padding: 24px 26px;
+      box-shadow: var(--shadow-card);
+      padding: 22px 24px;
       display: flex;
       flex-direction: column;
     }
 
+    /* Card Front */
     .card-front {
       justify-content: space-between;
       align-items: center;
       text-align: center;
     }
 
-    .card-back {
-      transform: rotateY(180deg);
-      justify-content: space-between;
-      text-align: left;
-      overflow-y: auto;
-    }
-
-    .card-top-bar {
+    .front-meta {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-    }
-
-    .badges-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 5px 11px;
-      border-radius: var(--radius-pill);
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .badge-day {
-      background: var(--primary-soft);
-      color: var(--primary-text);
-    }
-
-    .badge-count {
-      background: #f0fdf4;
-      color: #15803d;
-      border: 1px solid #bbf7d0;
-    }
-
-    .badge-review-tag {
-      background: var(--again-soft);
-      color: var(--again-hover);
-      border: 1px solid var(--again-border);
-    }
-
-    .prev-mini-btn {
-      padding: 5px 10px;
-      border-radius: var(--radius-pill);
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 500;
       color: var(--text-muted);
-      background: var(--surface-tint);
-      transition: all 0.15s ease;
-    }
-
-    .prev-mini-btn:hover:not(:disabled) {
-      background: var(--border);
-      color: var(--text);
-    }
-
-    .prev-mini-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
     }
 
     .front-center {
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 20px;
-      flex: 1;
+      gap: 22px;
       width: 100%;
+      padding: 16px 0;
     }
 
     .word-text {
       margin: 0;
-      font-size: clamp(2.1rem, 7vw, 3.1rem);
+      font-size: clamp(2.15rem, 8.5vw, 2.75rem);
       font-weight: 800;
       letter-spacing: -0.03em;
       color: var(--text);
@@ -508,327 +263,556 @@
       word-break: break-word;
     }
 
-    .speak-btn {
+    .speak-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 10px 18px;
+      height: 40px;
+      padding: 0 20px;
       border-radius: var(--radius-pill);
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-size: 0.92rem;
-      font-weight: 700;
-      transition: transform 0.12s ease, background-color 0.15s ease;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-light);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, transform 0.12s ease, color 0.15s ease;
     }
 
-    .speak-btn:hover {
-      background: #e0e7ff;
+    .speak-pill:hover {
+      background: var(--border);
     }
 
-    .speak-btn:active {
-      transform: scale(0.95);
+    .speak-pill:active {
+      transform: scale(0.96);
     }
 
-    .speak-btn.speaking {
-      background: var(--primary);
+    .speak-pill.speaking {
+      background: var(--accent);
+      border-color: var(--accent);
       color: #fff;
     }
 
-    .speak-btn-sm {
-      padding: 6px 11px;
-      font-size: 0.82rem;
+    .speak-pill svg {
+      width: 16px;
+      height: 16px;
     }
 
     .flip-hint {
       font-size: 0.8rem;
       color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      font-weight: 500;
     }
 
-    /* Back face content */
+    /* Card Back */
+    .card-back {
+      transform: rotateY(180deg);
+      justify-content: flex-start;
+      text-align: left;
+      overflow-y: auto;
+    }
+
     .back-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .back-title-group {
+      display: flex;
+      align-items: baseline;
       gap: 8px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--surface-tint);
-      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
 
     .back-word {
-      font-size: 1.2rem;
+      font-size: 1.5rem;
       font-weight: 800;
+      letter-spacing: -0.025em;
       color: var(--text);
-      letter-spacing: -0.02em;
+    }
+
+    .back-day {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .speak-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.12s ease, color 0.15s ease;
+    }
+
+    .speak-icon-btn:hover {
+      background: var(--surface-muted);
+    }
+
+    .speak-icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .speak-icon-btn.speaking {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .speak-icon-btn svg {
+      width: 17px;
+      height: 17px;
     }
 
     .back-sections {
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      flex: 1;
-      justify-content: center;
     }
 
-    .back-block {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 15px;
+    .back-section {
+      padding: 16px 0;
+      border-top: 1px solid var(--border-light);
     }
 
-    .back-block.meaning-block {
-      background: #f8faff;
-      border-color: #dbeafe;
+    .back-section:first-child {
+      padding-top: 0;
+      border-top: none;
     }
 
-    .block-label {
-      font-size: 0.74rem;
-      font-weight: 700;
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 600;
       color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-      margin-bottom: 5px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
+      margin-bottom: 8px;
     }
 
-    .meaning-block .block-label {
-      color: var(--primary);
+    .meaning-value {
+      font-size: 1.32rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+      word-break: keep-all;
+      letter-spacing: -0.02em;
     }
 
-    .block-value {
+    .etymology-value {
       font-size: 1rem;
-      line-height: 1.5;
+      font-weight: 500;
+      line-height: 1.55;
       color: var(--text);
       word-break: keep-all;
     }
 
-    .meaning-block .block-value {
-      font-size: 1.18rem;
-      font-weight: 700;
-      color: #0f172a;
-    }
-
-    .etymology-value {
-      font-size: 0.96rem;
-      font-weight: 600;
-      color: #334155;
-    }
-
     .image-value {
-      font-size: 0.96rem;
-      color: #334155;
+      font-size: 0.98rem;
+      font-weight: 400;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      word-break: keep-all;
     }
 
-    /* Completion / Empty Card */
+    /* Completion / Empty State */
     .state-card {
+      flex: 1;
+      min-height: 400px;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-light);
       border-radius: var(--radius-card);
-      box-shadow: var(--shadow-lg);
+      box-shadow: var(--shadow-card);
       padding: 36px 24px;
-      text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      min-height: 390px;
-    }
-
-    .state-emoji {
-      font-size: 2.8rem;
-      line-height: 1;
+      text-align: center;
+      gap: 12px;
     }
 
     .state-card h2 {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
     .state-card p {
       margin: 0;
+      font-size: 0.92rem;
       color: var(--text-secondary);
-      font-size: 0.95rem;
       line-height: 1.5;
     }
 
-    .summary-chips {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin: 4px 0;
-    }
-
-    .summary-chip {
-      padding: 8px 14px;
-      border-radius: var(--radius-md);
+    .summary-line {
       font-size: 0.88rem;
-      font-weight: 700;
-    }
-
-    .summary-chip.known {
-      background: var(--know-soft);
-      color: var(--know-hover);
-      border: 1px solid var(--know-border);
-    }
-
-    .summary-chip.again {
-      background: var(--again-soft);
-      color: var(--again-hover);
-      border: 1px solid var(--again-border);
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
 
     .state-actions {
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-top: 6px;
-      width: 100%;
-    }
-
-    /* Bottom Action Buttons */
-    .study-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .action-btn {
-      min-height: 58px;
-      border-radius: var(--radius-lg);
-      font-size: 1rem;
-      font-weight: 700;
-      display: flex;
       flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 240px;
+      margin-top: 10px;
+    }
+
+    /* Bottom Thumb-Zone Action Bar */
+    .thumb-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .undo-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .undo-btn:hover:not(:disabled) {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .undo-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .undo-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .undo-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .pill-action {
+      height: 52px;
+      border-radius: var(--radius-pill);
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      padding: 10px 14px;
-      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
     }
 
-    .action-btn:active:not(:disabled) {
+    .pill-action:active:not(:disabled) {
       transform: scale(0.98);
     }
 
-    .action-btn:disabled {
-      opacity: 0.45;
+    .pill-action:disabled {
+      opacity: 0.4;
       cursor: not-allowed;
     }
 
     .btn-again {
-      background: var(--again-soft);
-      color: var(--again-hover);
-      border: 1.5px solid var(--again-border);
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
     }
 
     .btn-again:hover:not(:disabled) {
-      background: #fef3c7;
+      background: var(--surface-muted);
     }
 
     .btn-know {
-      background: var(--know);
+      flex: 1.2;
+      background: var(--accent);
       color: #fff;
-      border: 1.5px solid var(--know);
-      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);
     }
 
     .btn-know:hover:not(:disabled) {
-      background: var(--know-hover);
-      border-color: var(--know-hover);
+      background: var(--accent-hover);
     }
 
     .btn-primary {
-      background: var(--primary);
+      height: 46px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
       color: #fff;
-      padding: 12px 18px;
-      border-radius: var(--radius-md);
       font-size: 0.92rem;
       font-weight: 700;
     }
 
     .btn-primary:hover {
-      background: var(--primary-hover);
+      background: var(--accent-hover);
     }
 
     .btn-secondary {
-      background: var(--surface-tint);
+      height: 46px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-muted);
       color: var(--text);
-      padding: 12px 18px;
-      border-radius: var(--radius-md);
       font-size: 0.92rem;
-      font-weight: 700;
-      border: 1px solid var(--border);
+      font-weight: 600;
     }
 
     .btn-secondary:hover {
       background: var(--border);
     }
 
-    .btn-sub {
+    /* Desktop Keyboard Hint */
+    .shortcuts-hint {
+      text-align: center;
       font-size: 0.74rem;
-      font-weight: 600;
-      opacity: 0.8;
-    }
-
-    /* Footer Shortcuts Hint */
-    .shortcuts-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px 16px;
-      font-size: 0.76rem;
       color: var(--text-muted);
       padding-top: 2px;
     }
 
-    .shortcut-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+    @media (max-width: 520px) {
+      .shortcuts-hint {
+        display: none;
+      }
     }
 
-    kbd {
-      display: inline-block;
-      padding: 2px 6px;
-      font-family: inherit;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text-secondary);
+    /* Bottom Settings Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.36);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 460px;
       background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      box-shadow: 0 1px 0 var(--border);
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+      box-shadow: var(--shadow-sheet);
+      padding: 12px 22px max(22px, env(safe-area-inset-bottom));
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
     }
 
-    /* Modal Dialog */
+    .sheet-backdrop.open .sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: #d1d5db;
+      margin: 0 auto 18px;
+    }
+
+    .sheet-group-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .segmented {
+      display: flex;
+      background: var(--surface-muted);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-width: 60px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      box-shadow: var(--shadow-pill);
+    }
+
+    .sheet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 54px;
+      gap: 12px;
+    }
+
+    .sheet-row-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 54px;
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .sheet-row-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .sheet-row-title {
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .sheet-row-value {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .sheet-row-btn[aria-pressed="true"] .sheet-row-title,
+    .sheet-row-btn[aria-pressed="true"] .sheet-row-value {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .sheet-divider {
+      height: 1px;
+      background: var(--border-light);
+      margin: 4px 0;
+    }
+
+    /* Toggle Switch */
+    .switch-btn {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      border-radius: var(--radius-pill);
+      background: #9ca3af;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-btn::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: var(--accent);
+    }
+
+    .switch-btn[aria-checked="true"]::after {
+      transform: translateX(20px);
+    }
+
+    .speed-segmented {
+      display: inline-flex;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .speed-btn {
+      min-width: 48px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .speed-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      box-shadow: var(--shadow-pill);
+    }
+
+    .sheet-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-top: 10px;
+      gap: 8px;
+    }
+
+    .sheet-action-btn {
+      height: 44px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+    }
+
+    .sheet-action-btn:hover {
+      background: var(--surface-muted);
+    }
+
+    /* CSV Data Modal */
     dialog.modal {
-      width: min(560px, calc(100vw - 24px));
+      width: min(460px, calc(100vw - 24px));
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 0;
       background: var(--surface);
       color: var(--text);
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 24px 60px rgba(17, 24, 39, 0.2);
       overflow: hidden;
     }
 
     dialog.modal::backdrop {
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(3px);
+      background: rgba(17, 24, 39, 0.4);
     }
 
     .modal-header {
@@ -836,27 +820,27 @@
       align-items: center;
       justify-content: space-between;
       padding: 18px 20px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-light);
     }
 
     .modal-header h2 {
       margin: 0;
-      font-size: 1.08rem;
-      font-weight: 800;
+      font-size: 1.05rem;
+      font-weight: 700;
     }
 
     .modal-close {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
       display: grid;
       place-items: center;
       color: var(--text-muted);
-      font-size: 1.2rem;
+      font-size: 1.1rem;
     }
 
     .modal-close:hover {
-      background: var(--surface-tint);
+      background: var(--surface-muted);
       color: var(--text);
     }
 
@@ -869,15 +853,15 @@
 
     .modal-desc {
       margin: 0;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-secondary);
       line-height: 1.5;
     }
 
     .modal-code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.76rem;
-      background: var(--surface-tint);
+      font-size: 0.74rem;
+      background: var(--surface-muted);
       padding: 8px 10px;
       border-radius: 10px;
       color: var(--text-secondary);
@@ -887,40 +871,33 @@
 
     .csv-textarea {
       width: 100%;
-      min-height: 170px;
+      min-height: 160px;
       padding: 12px;
       border-radius: 12px;
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       line-height: 1.5;
       color: var(--text);
-      background: var(--surface-subtle);
+      background: var(--bg);
       resize: vertical;
     }
 
     .csv-textarea:focus {
-      border-color: var(--primary);
-      background: #fff;
+      border-color: var(--accent);
+      background: var(--surface);
     }
 
     .modal-status {
       font-size: 0.82rem;
       min-height: 1.2em;
       font-weight: 600;
-    }
-
-    .modal-status.error {
-      color: var(--danger);
-    }
-
-    .modal-status.success {
-      color: var(--know);
+      color: var(--text-secondary);
     }
 
     .modal-footer {
       padding: 14px 20px 18px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--border-light);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -932,39 +909,38 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
-    .btn-ghost-danger {
-      padding: 9px 12px;
+    .btn-text-muted {
+      padding: 8px 10px;
       border-radius: 10px;
       font-size: 0.82rem;
       font-weight: 600;
-      color: var(--danger);
-      background: var(--danger-soft);
+      color: var(--text-muted);
     }
 
-    .btn-ghost-danger:hover {
-      background: #fee2e2;
+    .btn-text-muted:hover {
+      background: var(--surface-muted);
+      color: var(--text);
     }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: max(20px, env(safe-area-inset-bottom));
+      bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px));
       left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: #0f172a;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--text);
       color: #fff;
-      padding: 10px 16px;
+      padding: 9px 16px;
       border-radius: var(--radius-pill);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 100;
+      z-index: 60;
+      white-space: nowrap;
     }
 
     .toast.show {
@@ -976,50 +952,11 @@
       display: none !important;
     }
 
-    /* Mobile tweaks */
-    @media (max-width: 520px) {
-      body {
-        padding: max(12px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom));
-      }
-
-      .app {
-        gap: 11px;
-      }
-
-      .brand h1 {
-        font-size: 0.98rem;
-      }
-
-      .icon-text-btn {
-        padding: 6px 9px;
-        font-size: 0.78rem;
-      }
-
-      .card-scene {
-        height: 360px;
-      }
-
-      .state-card {
-        min-height: 360px;
-      }
-
-      .card-face {
-        padding: 18px 18px;
-      }
-
-      .action-btn {
-        min-height: 60px;
-        font-size: 0.96rem;
-      }
-
-      .shortcuts-bar {
-        display: none;
-      }
-    }
-
     @media (prefers-reduced-motion: reduce) {
       .card-inner,
       .progress-fill,
+      .sheet,
+      .sheet-backdrop,
       .switch-btn,
       .switch-btn::after,
       .toast {
@@ -1030,115 +967,92 @@
 </head>
 <body>
   <main class="app">
-    <!-- Top Header -->
+    <!-- Single-row Minimal Top Bar -->
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">V</div>
-        <h1>영단어 플래시카드</h1>
-      </div>
-      <div class="topbar-actions">
-        <button type="button" class="icon-text-btn" id="shuffleBtn" title="카드 섞기">🔀 섞기</button>
-        <button type="button" class="icon-text-btn" id="resetBtn" title="처음부터 다시">↺ 처음부터</button>
-        <button type="button" class="icon-text-btn" id="openModalBtn" title="CSV 데이터 입력">＋ 데이터</button>
-      </div>
+      <button type="button" class="scope-btn" id="scopeBtn" aria-haspopup="dialog" aria-controls="settingsSheet">
+        <span id="scopeBtnText">전체</span>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 7.5L10 12.5L15 7.5" />
+        </svg>
+      </button>
+
+      <button type="button" class="settings-btn" id="settingsBtn" aria-label="설정 열기" aria-haspopup="dialog" aria-controls="settingsSheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <circle cx="9" cy="7" r="2" fill="var(--surface)" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <circle cx="15" cy="12" r="2" fill="var(--surface)" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+          <circle cx="11" cy="17" r="2" fill="var(--surface)" />
+        </svg>
+      </button>
     </header>
 
-    <!-- Filters & Speech Controls -->
-    <section class="controls-panel" aria-label="학습 필터 및 발음 설정">
-      <div class="controls-row">
-        <div class="day-filters" id="dayFilters" role="group" aria-label="데이 필터"></div>
-        <button type="button" class="review-pill" id="reviewModeBtn" aria-pressed="false" disabled>
-          🔁 모르는 단어 복습 <span id="unknownCountBadge">(0)</span>
-        </button>
-      </div>
-
-      <div class="speech-controls">
-        <label class="toggle-wrap" for="autoSpeakSwitch">
-          <button
-            type="button"
-            role="switch"
-            id="autoSpeakSwitch"
-            class="switch-btn"
-            aria-checked="false"
-            aria-label="자동 발음 켜기 또는 끄기"
-          ></button>
-          <span>자동 발음</span>
-        </label>
-
-        <div class="speed-group" role="group" aria-label="발음 재생 속도">
-          <span class="speed-label">속도</span>
-          <button type="button" class="speed-btn" data-rate="0.8" aria-pressed="false">0.8x</button>
-          <button type="button" class="speed-btn" data-rate="1" aria-pressed="true">1.0x</button>
-          <button type="button" class="speed-btn" data-rate="1.2" aria-pressed="false">1.2x</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Progress -->
+    <!-- Compact Progress Header -->
     <section class="progress-wrap" aria-label="학습 진행률">
       <div class="progress-meta">
-        <span id="progressText">1 / 60</span>
-        <div class="progress-stats">
-          <span class="stat-known" id="knownStat">외웠음 0</span>
-          <span class="stat-again" id="againStat">다시 보기 0</span>
-        </div>
+        <span class="progress-count" id="progressText">1 / 60</span>
+        <span class="progress-stats" id="progressStats">외웠음 0 · 다시 보기 0</span>
       </div>
       <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
         <div class="progress-fill" id="progressFill"></div>
       </div>
     </section>
 
-    <!-- Flashcard Stage -->
+    <!-- Main Centered Card -->
     <section class="stage" aria-live="polite">
       <div class="card-scene" id="cardScene" tabindex="0" role="button" aria-label="플래시카드 뒤집기">
         <div class="card-inner" id="cardInner">
           <!-- Front -->
           <div class="card-face card-front">
-            <div class="card-top-bar">
-              <div class="badges-group">
-                <span class="badge badge-day" id="frontDayBadge">데이2</span>
-                <span class="badge badge-count hidden" id="frontCountBadge">뜻 3개</span>
-                <span class="badge badge-review-tag hidden" id="frontReviewBadge">복습 중</span>
-              </div>
-              <button type="button" class="prev-mini-btn" id="prevBtn" title="이전 카드">‹ 이전</button>
+            <div class="front-meta">
+              <span id="frontDayText">데이2</span>
+              <span id="frontCountText">뜻 3개</span>
             </div>
 
             <div class="front-center">
-              <h2 class="word-text" id="frontWord">Affirm</h2>
-              <button type="button" class="speak-btn" id="frontSpeakBtn" aria-label="영어 발음 듣기">
-                <span aria-hidden="true">🔊</span>
-                <span>발음 듣기</span>
+              <h1 class="word-text" id="frontWord">Affirm</h1>
+              <button type="button" class="speak-pill" id="frontSpeakBtn" aria-label="영어 발음 듣기">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <span>발음</span>
               </button>
             </div>
 
-            <div class="flip-hint">카드를 누르거나 Space로 뜻 확인</div>
+            <div class="flip-hint">탭하여 뜻 보기</div>
           </div>
 
           <!-- Back -->
           <div class="card-face card-back">
             <div class="back-header">
-              <div class="badges-group">
+              <div class="back-title-group">
                 <span class="back-word" id="backWord">Affirm</span>
-                <span class="badge badge-day" id="backDayBadge">데이2</span>
+                <span class="back-day" id="backDayText">데이2</span>
               </div>
-              <button type="button" class="speak-btn speak-btn-sm" id="backSpeakBtn" aria-label="영어 발음 듣기">
-                <span aria-hidden="true">🔊</span>
-                <span>듣기</span>
+              <button type="button" class="speak-icon-btn" id="backSpeakBtn" aria-label="영어 발음 듣기">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
               </button>
             </div>
 
             <div class="back-sections">
-              <div class="back-block meaning-block">
-                <div class="block-label">뜻</div>
-                <div class="block-value" id="backMeaning"></div>
+              <div class="back-section">
+                <div class="section-label">뜻</div>
+                <div class="meaning-value" id="backMeaning"></div>
               </div>
-              <div class="back-block">
-                <div class="block-label">어원풀이</div>
-                <div class="block-value etymology-value" id="backEtymology"></div>
+              <div class="back-section">
+                <div class="section-label">어원풀이</div>
+                <div class="etymology-value" id="backEtymology"></div>
               </div>
-              <div class="back-block">
-                <div class="block-label">핵심 이미지 / 연상이미지</div>
-                <div class="block-value image-value" id="backImage"></div>
+              <div class="back-section">
+                <div class="section-label">연상 이미지</div>
+                <div class="image-value" id="backImage"></div>
               </div>
             </div>
           </div>
@@ -1147,10 +1061,9 @@
 
       <!-- Completion / Empty State -->
       <div class="state-card hidden" id="stateCard">
-        <div class="state-emoji" id="stateEmoji">🎉</div>
-        <h2 id="stateTitle">학습을 완료했습니다!</h2>
-        <p id="stateDesc">현재 세트의 모든 단어를 확인했습니다.</p>
-        <div class="summary-chips" id="summaryChips"></div>
+        <h2 id="stateTitle">학습을 완료했습니다</h2>
+        <p id="stateDesc">현재 범위의 모든 단어를 확인했습니다.</p>
+        <div class="summary-line" id="summaryLine"></div>
         <div class="state-actions">
           <button type="button" class="btn-primary hidden" id="stateReviewBtn">모르는 단어만 복습하기</button>
           <button type="button" class="btn-secondary" id="stateRestartBtn">처음부터 다시 학습</button>
@@ -1158,28 +1071,70 @@
       </div>
     </section>
 
-    <!-- Bottom Study Actions -->
-    <section class="study-actions" aria-label="학습 판정 버튼">
-      <button type="button" class="action-btn btn-again" id="againBtn">
-        <span>다시 보기 (모름)</span>
-        <span class="btn-sub">← 키</span>
+    <!-- Thumb-Zone Bottom Controls -->
+    <section class="thumb-bar" aria-label="학습 조작 버튼">
+      <button type="button" class="undo-btn" id="prevBtn" aria-label="이전 카드" title="이전 카드">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 14L4 9l5-5" />
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+        </svg>
       </button>
-      <button type="button" class="action-btn btn-know" id="knowBtn">
-        <span>외웠음 (앎)</span>
-        <span class="btn-sub">→ 키</span>
-      </button>
+      <button type="button" class="pill-action btn-again" id="againBtn">다시 보기</button>
+      <button type="button" class="pill-action btn-know" id="knowBtn">외웠음</button>
     </section>
 
-    <!-- Keyboard Shortcut Guide -->
-    <footer class="shortcuts-bar" aria-label="키보드 단축키 안내">
-      <span class="shortcut-item"><kbd>Space</kbd> 뒤집기</span>
-      <span class="shortcut-item"><kbd>←</kbd> 다시 보기</span>
-      <span class="shortcut-item"><kbd>→</kbd> 외웠음</span>
-      <span class="shortcut-item"><kbd>S</kbd> 발음 듣기</span>
-    </footer>
+    <div class="shortcuts-hint" aria-hidden="true">
+      Space 뒤집기 · ← 다시 보기 · → 외웠음 · S 발음
+    </div>
   </main>
 
-  <!-- Data Input Modal -->
+  <!-- Bottom Settings Sheet -->
+  <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true">
+    <div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-label="학습 설정">
+      <div class="sheet-handle" aria-hidden="true"></div>
+
+      <div class="sheet-group-label">단어 범위</div>
+      <div class="segmented" id="dayFilters" role="group" aria-label="단어 범위 선택"></div>
+
+      <button type="button" class="sheet-row-btn" id="reviewModeBtn" aria-pressed="false" disabled>
+        <span class="sheet-row-title">모르는 단어 복습</span>
+        <span class="sheet-row-value" id="unknownCountText">0개</span>
+      </button>
+
+      <div class="sheet-divider"></div>
+
+      <div class="sheet-row">
+        <span class="sheet-row-title">자동 발음</span>
+        <button
+          type="button"
+          role="switch"
+          id="autoSpeakSwitch"
+          class="switch-btn"
+          aria-checked="false"
+          aria-label="자동 발음 켜기 또는 끄기"
+        ></button>
+      </div>
+
+      <div class="sheet-row">
+        <span class="sheet-row-title">속도</span>
+        <div class="speed-segmented" role="group" aria-label="발음 재생 속도">
+          <button type="button" class="speed-btn" data-rate="0.8" aria-pressed="false">0.8x</button>
+          <button type="button" class="speed-btn" data-rate="1" aria-pressed="true">1.0x</button>
+          <button type="button" class="speed-btn" data-rate="1.2" aria-pressed="false">1.2x</button>
+        </div>
+      </div>
+
+      <div class="sheet-divider"></div>
+
+      <div class="sheet-actions">
+        <button type="button" class="sheet-action-btn" id="shuffleBtn">섞기</button>
+        <button type="button" class="sheet-action-btn" id="resetBtn">처음부터</button>
+        <button type="button" class="sheet-action-btn" id="openModalBtn">+ 데이터</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSV Data Input Modal -->
   <dialog class="modal" id="dataModal" aria-labelledby="modalTitle">
     <div class="modal-header">
       <h2 id="modalTitle">CSV 데이터 입력</h2>
@@ -1198,9 +1153,9 @@
       <div class="modal-status" id="modalStatus" role="status"></div>
     </div>
     <div class="modal-footer">
-      <button type="button" class="btn-ghost-danger" id="restoreDefaultBtn">기본 60단어 복원</button>
+      <button type="button" class="btn-text-muted" id="restoreDefaultBtn">기본 60단어 복원</button>
       <div class="modal-footer-right">
-        <button type="button" class="btn-secondary" id="appendCsvBtn">기존에 추가</button>
+        <button type="button" class="btn-secondary" id="appendCsvBtn">추가</button>
         <button type="button" class="btn-primary" id="replaceCsvBtn">전체 교체</button>
       </div>
     </div>
@@ -1279,7 +1234,6 @@
         { day: "데이1", word: "Tangible", meaningCount: "2", etymology: "tang(만지다) + ible(가능한)", meaning: "실제의, 실체가 있는, 명백한, 확실한", image: "손끝으로 만져져 실체가 확인되는 물건" }
       ];
 
-      // Assign stable IDs to cards
       function withIds(list) {
         return list.map((item, idx) => ({
           id: `${item.day}::${item.word}::${idx}`,
@@ -1292,7 +1246,6 @@
         }));
       }
 
-      // Safe localStorage helpers
       function loadStoredVoca() {
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.VOCA);
@@ -1335,7 +1288,6 @@
         } catch (_) {}
       }
 
-      // App State
       const prefs = loadPrefs();
       const state = {
         allCards: loadStoredVoca(),
@@ -1349,51 +1301,53 @@
         autoSpeak: prefs.autoSpeak,
         speechRate: prefs.rate,
         voices: [],
-        hasInteracted: false
+        sheetOpen: false
       };
 
-      // DOM Elements
       const el = {
-        dayFilters: document.getElementById("dayFilters"),
-        reviewModeBtn: document.getElementById("reviewModeBtn"),
-        unknownCountBadge: document.getElementById("unknownCountBadge"),
-        autoSpeakSwitch: document.getElementById("autoSpeakSwitch"),
-        speedBtns: Array.from(document.querySelectorAll(".speed-btn")),
-        shuffleBtn: document.getElementById("shuffleBtn"),
-        resetBtn: document.getElementById("resetBtn"),
-        openModalBtn: document.getElementById("openModalBtn"),
+        scopeBtn: document.getElementById("scopeBtn"),
+        scopeBtnText: document.getElementById("scopeBtnText"),
+        settingsBtn: document.getElementById("settingsBtn"),
 
         progressText: document.getElementById("progressText"),
-        knownStat: document.getElementById("knownStat"),
-        againStat: document.getElementById("againStat"),
+        progressStats: document.getElementById("progressStats"),
         progressBar: document.getElementById("progressBar"),
         progressFill: document.getElementById("progressFill"),
 
         cardScene: document.getElementById("cardScene"),
-        frontDayBadge: document.getElementById("frontDayBadge"),
-        frontCountBadge: document.getElementById("frontCountBadge"),
-        frontReviewBadge: document.getElementById("frontReviewBadge"),
-        prevBtn: document.getElementById("prevBtn"),
+        frontDayText: document.getElementById("frontDayText"),
+        frontCountText: document.getElementById("frontCountText"),
         frontWord: document.getElementById("frontWord"),
         frontSpeakBtn: document.getElementById("frontSpeakBtn"),
 
         backWord: document.getElementById("backWord"),
-        backDayBadge: document.getElementById("backDayBadge"),
+        backDayText: document.getElementById("backDayText"),
         backSpeakBtn: document.getElementById("backSpeakBtn"),
         backMeaning: document.getElementById("backMeaning"),
         backEtymology: document.getElementById("backEtymology"),
         backImage: document.getElementById("backImage"),
 
         stateCard: document.getElementById("stateCard"),
-        stateEmoji: document.getElementById("stateEmoji"),
         stateTitle: document.getElementById("stateTitle"),
         stateDesc: document.getElementById("stateDesc"),
-        summaryChips: document.getElementById("summaryChips"),
+        summaryLine: document.getElementById("summaryLine"),
         stateReviewBtn: document.getElementById("stateReviewBtn"),
         stateRestartBtn: document.getElementById("stateRestartBtn"),
 
+        prevBtn: document.getElementById("prevBtn"),
         againBtn: document.getElementById("againBtn"),
         knowBtn: document.getElementById("knowBtn"),
+
+        sheetBackdrop: document.getElementById("sheetBackdrop"),
+        settingsSheet: document.getElementById("settingsSheet"),
+        dayFilters: document.getElementById("dayFilters"),
+        reviewModeBtn: document.getElementById("reviewModeBtn"),
+        unknownCountText: document.getElementById("unknownCountText"),
+        autoSpeakSwitch: document.getElementById("autoSpeakSwitch"),
+        speedBtns: Array.from(document.querySelectorAll(".speed-btn")),
+        shuffleBtn: document.getElementById("shuffleBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        openModalBtn: document.getElementById("openModalBtn"),
 
         dataModal: document.getElementById("dataModal"),
         closeModalBtn: document.getElementById("closeModalBtn"),
@@ -1406,13 +1360,25 @@
         toast: document.getElementById("toast")
       };
 
-      // Toast notification
       let toastTimer = null;
       function showToast(msg) {
         el.toast.textContent = msg;
         el.toast.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2000);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 1900);
+      }
+
+      // Bottom Sheet Controls
+      function openSheet() {
+        state.sheetOpen = true;
+        el.sheetBackdrop.classList.add("open");
+        el.sheetBackdrop.setAttribute("aria-hidden", "false");
+      }
+
+      function closeSheet() {
+        state.sheetOpen = false;
+        el.sheetBackdrop.classList.remove("open");
+        el.sheetBackdrop.setAttribute("aria-hidden", "true");
       }
 
       // Web Speech API
@@ -1491,11 +1457,9 @@
         }
 
         const base = getFilteredBaseCards();
-        if (state.reviewOnly) {
-          state.deck = base.filter(c => state.unknownIds.has(c.id));
-        } else {
-          state.deck = base;
-        }
+        state.deck = state.reviewOnly
+          ? base.filter(c => state.unknownIds.has(c.id))
+          : base;
 
         state.index = 0;
         state.isFlipped = false;
@@ -1507,7 +1471,6 @@
           showToast("섞을 카드가 충분하지 않습니다.");
           return;
         }
-        // Fisher-Yates shuffle
         for (let i = state.deck.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [state.deck[i], state.deck[j]] = [state.deck[j], state.deck[i]];
@@ -1519,34 +1482,34 @@
       }
 
       // Render Functions
-      function renderDayFilters() {
+      function renderScopeAndSheet() {
         const days = ["전체", ...getUniqueDays()];
         if (!days.includes(state.selectedDay)) {
           state.selectedDay = "전체";
         }
 
+        el.scopeBtnText.textContent = state.reviewOnly ? "복습" : state.selectedDay;
+        el.scopeBtn.classList.toggle("is-review", state.reviewOnly);
+
         el.dayFilters.innerHTML = "";
         for (const day of days) {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "filter-pill";
+          btn.className = "seg-btn";
           btn.textContent = day;
           btn.setAttribute("aria-pressed", String(state.selectedDay === day && !state.reviewOnly));
           btn.addEventListener("click", () => {
-            state.hasInteracted = true;
             state.selectedDay = day;
             state.reviewOnly = false;
             rebuildDeck({ keepReviewMode: false, resetProgress: false });
           });
           el.dayFilters.appendChild(btn);
         }
-      }
 
-      function renderControls() {
         const baseIds = new Set(getFilteredBaseCards().map(c => c.id));
         const unknownInScope = Array.from(state.unknownIds).filter(id => baseIds.has(id)).length;
 
-        el.unknownCountBadge.textContent = `(${unknownInScope})`;
+        el.unknownCountText.textContent = `${unknownInScope}개`;
         el.reviewModeBtn.disabled = unknownInScope === 0 && !state.reviewOnly;
         el.reviewModeBtn.setAttribute("aria-pressed", String(state.reviewOnly));
 
@@ -1562,8 +1525,7 @@
         const knownCount = Array.from(state.knownIds).filter(id => deckIds.has(id)).length;
         const againCount = Array.from(state.unknownIds).filter(id => deckIds.has(id)).length;
 
-        el.knownStat.textContent = `외웠음 ${knownCount}`;
-        el.againStat.textContent = `다시 보기 ${againCount}`;
+        el.progressStats.textContent = `외웠음 ${knownCount} · 다시 보기 ${againCount}`;
 
         if (total === 0) {
           el.progressText.textContent = "0 / 0";
@@ -1574,11 +1536,11 @@
 
         const isDone = state.index >= total;
         const currentDisplay = isDone ? total : state.index + 1;
-        const pct = Math.round((isDone ? total : state.index) / total * 100);
+        const pct = isDone ? 100 : Math.max(Math.round((currentDisplay / total) * 100), 2);
 
         el.progressText.textContent = `${currentDisplay} / ${total}`;
-        el.progressFill.style.width = `${isDone ? 100 : Math.max(pct, Math.round((1 / total) * 100))}%`;
-        el.progressBar.setAttribute("aria-valuenow", String(isDone ? 100 : pct));
+        el.progressFill.style.width = `${pct}%`;
+        el.progressBar.setAttribute("aria-valuenow", String(pct));
       }
 
       function renderCard(triggerAutoSpeak = false) {
@@ -1589,6 +1551,7 @@
         el.stateCard.classList.toggle("hidden", !isDone);
         el.againBtn.disabled = isDone;
         el.knowBtn.disabled = isDone;
+        el.prevBtn.disabled = state.index === 0;
 
         if (isDone) {
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -1599,20 +1562,18 @@
         const card = state.deck[state.index];
         el.cardScene.classList.toggle("is-flipped", state.isFlipped);
 
-        el.frontDayBadge.textContent = card.day || "단어";
-        el.backDayBadge.textContent = card.day || "단어";
+        el.frontDayText.textContent = card.day || "";
+        el.backDayText.textContent = card.day || "";
 
         const parsedCount = Number(card.meaningCount);
         const hasValidCount = card.meaningCount !== "" && !Number.isNaN(parsedCount) && parsedCount > 0;
         if (hasValidCount) {
-          el.frontCountBadge.textContent = `뜻 ${parsedCount}개`;
-          el.frontCountBadge.classList.remove("hidden");
+          el.frontCountText.textContent = `뜻 ${parsedCount}개`;
+          el.frontCountText.classList.remove("hidden");
         } else {
-          el.frontCountBadge.classList.add("hidden");
+          el.frontCountText.textContent = "";
+          el.frontCountText.classList.add("hidden");
         }
-
-        el.frontReviewBadge.classList.toggle("hidden", !state.reviewOnly);
-        el.prevBtn.disabled = state.index === 0;
 
         el.frontWord.textContent = card.word;
         el.backWord.textContent = card.word;
@@ -1621,7 +1582,6 @@
         el.backImage.textContent = card.image || "-";
 
         if (triggerAutoSpeak && state.autoSpeak) {
-          // Small delay so card transition feels crisp before audio starts
           setTimeout(() => {
             const current = state.deck[state.index];
             if (current && current.id === card.id) {
@@ -1637,29 +1597,23 @@
         const knownInScope = Array.from(state.knownIds).filter(id => baseIds.has(id)).length;
 
         if (state.deck.length === 0) {
-          el.stateEmoji.textContent = state.reviewOnly ? "✨" : "📭";
-          el.stateTitle.textContent = state.reviewOnly ? "복습할 모르는 단어가 없습니다!" : "표시할 단어가 없습니다";
+          el.stateTitle.textContent = state.reviewOnly ? "복습할 단어가 없습니다" : "표시할 단어가 없습니다";
           el.stateDesc.textContent = state.reviewOnly
-            ? "모든 단어를 외웠습니다. 전체 학습으로 돌아가 보세요."
-            : "상단의 '＋ 데이터' 버튼으로 CSV 단어를 추가해 보세요.";
-          el.summaryChips.innerHTML = "";
+            ? "모르는 단어를 모두 외웠습니다."
+            : "설정에서 '+ 데이터'로 CSV 단어를 추가해 보세요.";
+          el.summaryLine.textContent = "";
           el.stateReviewBtn.classList.add("hidden");
-          el.stateRestartBtn.textContent = state.reviewOnly ? "전체 카드로 돌아가기" : "처음부터 다시";
+          el.stateRestartBtn.textContent = state.reviewOnly ? "전체 단어로 돌아가기" : "처음부터 다시";
           return;
         }
 
-        el.stateEmoji.textContent = unknownInScope === 0 ? "🎉" : "👏";
         el.stateTitle.textContent = state.reviewOnly
-          ? "모르는 단어 복습을 마쳤습니다!"
-          : `${state.selectedDay} 학습을 완료했습니다!`;
+          ? "복습을 완료했습니다"
+          : `${state.selectedDay} 학습을 완료했습니다`;
         el.stateDesc.textContent = unknownInScope > 0
-          ? `다시 보기로 표시한 ${unknownInScope}개 단어를 바로 복습해 보세요.`
-          : "모든 단어를 완벽하게 체크했습니다!";
-
-        el.summaryChips.innerHTML = `
-          <span class="summary-chip known">외웠음 ${knownInScope}개</span>
-          <span class="summary-chip again">다시 보기 ${unknownInScope}개</span>
-        `;
+          ? `다시 보기한 ${unknownInScope}개 단어를 바로 복습해 보세요.`
+          : "모든 단어를 완료했습니다.";
+        el.summaryLine.textContent = `외웠음 ${knownInScope} · 다시 보기 ${unknownInScope}`;
 
         if (unknownInScope > 0) {
           el.stateReviewBtn.textContent = `모르는 단어만 복습하기 (${unknownInScope})`;
@@ -1671,8 +1625,7 @@
       }
 
       function renderAll(triggerAutoSpeak = false) {
-        renderDayFilters();
-        renderControls();
+        renderScopeAndSheet();
         renderProgress();
         renderCard(triggerAutoSpeak);
       }
@@ -1680,14 +1633,12 @@
       // Study Actions
       function flipCard() {
         if (state.index >= state.deck.length) return;
-        state.hasInteracted = true;
         state.isFlipped = !state.isFlipped;
         el.cardScene.classList.toggle("is-flipped", state.isFlipped);
       }
 
       function markCard(isKnown) {
         if (state.index >= state.deck.length) return;
-        state.hasInteracted = true;
         const card = state.deck[state.index];
 
         if (isKnown) {
@@ -1705,13 +1656,12 @@
 
       function goPrevCard() {
         if (state.index <= 0) return;
-        state.hasInteracted = true;
         state.index -= 1;
         state.isFlipped = false;
         renderAll(true);
       }
 
-      // RFC-4180 style CSV Parser (handles quoted fields, commas & escaped quotes)
+      // RFC-4180 CSV Parser
       function parseCSV(text) {
         const rows = [];
         let row = [];
@@ -1762,7 +1712,6 @@
         const nonEmpty = rows.filter(r => r.some(cell => cell !== ""));
         if (nonEmpty.length === 0) return [];
 
-        // Skip header row if detected
         const first = nonEmpty[0].map(c => c.replace(/\s+/g, ""));
         const startIdx = (first[0] === "데이" && first[1] === "단어") ? 1 : 0;
 
@@ -1786,6 +1735,12 @@
       }
 
       // Event Listeners
+      el.scopeBtn.addEventListener("click", openSheet);
+      el.settingsBtn.addEventListener("click", openSheet);
+      el.sheetBackdrop.addEventListener("click", (e) => {
+        if (e.target === el.sheetBackdrop) closeSheet();
+      });
+
       el.cardScene.addEventListener("click", (e) => {
         if (e.target.closest("button")) return;
         flipCard();
@@ -1800,52 +1755,44 @@
 
       el.frontSpeakBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        state.hasInteracted = true;
         const card = state.deck[state.index];
         if (card) speakWord(card.word);
       });
 
       el.backSpeakBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        state.hasInteracted = true;
         const card = state.deck[state.index];
         if (card) speakWord(card.word);
       });
 
-      el.prevBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        goPrevCard();
-      });
-
+      el.prevBtn.addEventListener("click", goPrevCard);
       el.againBtn.addEventListener("click", () => markCard(false));
       el.knowBtn.addEventListener("click", () => markCard(true));
 
       el.shuffleBtn.addEventListener("click", () => {
-        state.hasInteracted = true;
         shuffleDeck();
+        closeSheet();
       });
 
       el.resetBtn.addEventListener("click", () => {
-        state.hasInteracted = true;
         rebuildDeck({ keepReviewMode: false, resetProgress: true });
+        closeSheet();
         showToast("처음부터 다시 시작합니다.");
       });
 
       el.reviewModeBtn.addEventListener("click", () => {
-        state.hasInteracted = true;
         state.reviewOnly = !state.reviewOnly;
         rebuildDeck({ keepReviewMode: true, resetProgress: false });
-        showToast(state.reviewOnly ? "모르는 단어만 복습합니다." : "전체 단어 모드로 돌아갑니다.");
+        closeSheet();
+        showToast(state.reviewOnly ? "모르는 단어만 복습합니다." : "전체 모드로 돌아갑니다.");
       });
 
       el.stateReviewBtn.addEventListener("click", () => {
-        state.hasInteracted = true;
         state.reviewOnly = true;
         rebuildDeck({ keepReviewMode: true, resetProgress: false });
       });
 
       el.stateRestartBtn.addEventListener("click", () => {
-        state.hasInteracted = true;
         if (state.reviewOnly && state.deck.length === 0) {
           state.reviewOnly = false;
           rebuildDeck({ keepReviewMode: false, resetProgress: false });
@@ -1855,11 +1802,9 @@
       });
 
       el.autoSpeakSwitch.addEventListener("click", () => {
-        state.hasInteracted = true;
         state.autoSpeak = !state.autoSpeak;
         savePrefs();
-        renderControls();
-        showToast(state.autoSpeak ? "자동 발음 켜짐" : "자동 발음 꺼짐");
+        renderScopeAndSheet();
         if (state.autoSpeak && state.deck[state.index]) {
           speakWord(state.deck[state.index].word);
         }
@@ -1867,10 +1812,9 @@
 
       for (const btn of el.speedBtns) {
         btn.addEventListener("click", () => {
-          state.hasInteracted = true;
           state.speechRate = Number(btn.dataset.rate);
           savePrefs();
-          renderControls();
+          renderScopeAndSheet();
           const card = state.deck[state.index];
           if (card) speakWord(card.word);
         });
@@ -1878,7 +1822,11 @@
 
       // Keyboard Shortcuts
       document.addEventListener("keydown", (e) => {
-        if (el.dataModal.open) return;
+        if (e.key === "Escape" && state.sheetOpen) {
+          closeSheet();
+          return;
+        }
+        if (el.dataModal.open || state.sheetOpen) return;
         const tag = (e.target && e.target.tagName) || "";
         if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
 
@@ -1902,10 +1850,10 @@
         }
       });
 
-      // Modal Events
+      // CSV Modal
       function openModal() {
+        closeSheet();
         el.modalStatus.textContent = "";
-        el.modalStatus.className = "modal-status";
         el.dataModal.showModal();
         el.csvInput.focus();
       }
@@ -1920,13 +1868,11 @@
         const raw = el.csvInput.value.trim();
         if (!raw) {
           el.modalStatus.textContent = "CSV 데이터를 먼저 붙여넣어 주세요.";
-          el.modalStatus.className = "modal-status error";
           return;
         }
         const parsed = parseCSV(raw);
         if (parsed.length === 0) {
           el.modalStatus.textContent = "유효한 단어 행을 찾지 못했습니다. 쉼표(,) 형식을 확인해 주세요.";
-          el.modalStatus.className = "modal-status error";
           return;
         }
 
@@ -1960,7 +1906,6 @@
         showToast("기본 60개 단어로 복원했습니다.");
       });
 
-      // Initial render
       rebuildDeck({ keepReviewMode: false, resetProgress: false });
     })();
   </script>
