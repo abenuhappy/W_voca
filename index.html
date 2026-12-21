@@ -83,10 +83,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .scope-btn {
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scope-btn,
+    .direction-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -95,14 +103,19 @@
       border-radius: var(--radius-pill);
       background: var(--surface);
       border: 1px solid var(--border);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: var(--text);
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
-    .scope-btn:hover {
+    .scope-btn:hover,
+    .direction-btn:hover {
       background: var(--surface-muted);
+    }
+
+    .direction-btn:active {
+      transform: scale(0.97);
     }
 
     .scope-btn.is-review {
@@ -111,10 +124,12 @@
       background: var(--accent-soft);
     }
 
-    .scope-btn svg {
+    .scope-btn svg,
+    .direction-btn svg {
       width: 14px;
       height: 14px;
       color: var(--text-secondary);
+      flex-shrink: 0;
     }
 
     .settings-btn {
@@ -263,6 +278,14 @@
       word-break: break-word;
     }
 
+    .word-text.is-korean {
+      font-size: clamp(1.45rem, 6vw, 1.85rem);
+      line-height: 1.45;
+      letter-spacing: -0.025em;
+      word-break: keep-all;
+      padding: 0 6px;
+    }
+
     .speak-pill {
       display: inline-flex;
       align-items: center;
@@ -378,11 +401,12 @@
     }
 
     .back-section {
-      padding: 16px 0;
+      padding: 15px 0;
       border-top: 1px solid var(--border-light);
     }
 
-    .back-section:first-child {
+    .back-section:first-child,
+    .back-section.is-first {
       padding-top: 0;
       border-top: none;
     }
@@ -391,7 +415,16 @@
       font-size: 0.78rem;
       font-weight: 600;
       color: var(--text-muted);
-      margin-bottom: 8px;
+      margin-bottom: 7px;
+    }
+
+    .answer-word-value {
+      font-size: clamp(1.85rem, 7vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      color: var(--text);
+      word-break: break-word;
     }
 
     .meaning-value {
@@ -401,6 +434,15 @@
       color: var(--text);
       word-break: keep-all;
       letter-spacing: -0.02em;
+    }
+
+    .card-back.is-reverse .back-header {
+      margin-bottom: 10px;
+    }
+
+    .card-back.is-reverse .meaning-value {
+      font-size: 1.08rem;
+      line-height: 1.5;
     }
 
     .etymology-value {
@@ -969,12 +1011,24 @@
   <main class="app">
     <!-- Single-row Minimal Top Bar -->
     <header class="topbar">
-      <button type="button" class="scope-btn" id="scopeBtn" aria-haspopup="dialog" aria-controls="settingsSheet">
-        <span id="scopeBtnText">전체</span>
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 7.5L10 12.5L15 7.5" />
-        </svg>
-      </button>
+      <div class="topbar-left">
+        <button type="button" class="scope-btn" id="scopeBtn" aria-haspopup="dialog" aria-controls="settingsSheet">
+          <span id="scopeBtnText">전체</span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 7.5L10 12.5L15 7.5" />
+          </svg>
+        </button>
+
+        <button type="button" class="direction-btn" id="directionBtn" aria-label="학습 방향 전환" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 10l-4 4 4 4" />
+            <path d="M3 14h18" />
+            <path d="M17 4l4 4-4 4" />
+            <path d="M21 8H3" />
+          </svg>
+          <span id="directionBtnText">영 → 한</span>
+        </button>
+      </div>
 
       <button type="button" class="settings-btn" id="settingsBtn" aria-label="설정 열기" aria-haspopup="dialog" aria-controls="settingsSheet">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1022,11 +1076,11 @@
               </button>
             </div>
 
-            <div class="flip-hint">탭하여 뜻 보기</div>
+            <div class="flip-hint" id="flipHint">탭하여 뜻 보기</div>
           </div>
 
           <!-- Back -->
-          <div class="card-face card-back">
+          <div class="card-face card-back" id="cardBack">
             <div class="back-header">
               <div class="back-title-group">
                 <span class="back-word" id="backWord">Affirm</span>
@@ -1042,7 +1096,11 @@
             </div>
 
             <div class="back-sections">
-              <div class="back-section">
+              <div class="back-section hidden" id="backWordSection">
+                <div class="section-label">영어 단어</div>
+                <div class="answer-word-value" id="backAnswerWord"></div>
+              </div>
+              <div class="back-section" id="backMeaningSection">
                 <div class="section-label">뜻</div>
                 <div class="meaning-value" id="backMeaning"></div>
               </div>
@@ -1272,18 +1330,20 @@
             const p = JSON.parse(raw);
             return {
               autoSpeak: Boolean(p.autoSpeak),
-              rate: [0.8, 1, 1.2].includes(Number(p.rate)) ? Number(p.rate) : 1
+              rate: [0.8, 1, 1.2].includes(Number(p.rate)) ? Number(p.rate) : 1,
+              direction: p.direction === "ko-en" ? "ko-en" : "en-ko"
             };
           }
         } catch (_) {}
-        return { autoSpeak: false, rate: 1 };
+        return { autoSpeak: false, rate: 1, direction: "en-ko" };
       }
 
       function savePrefs() {
         try {
           localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify({
             autoSpeak: state.autoSpeak,
-            rate: state.speechRate
+            rate: state.speechRate,
+            direction: state.direction
           }));
         } catch (_) {}
       }
@@ -1293,6 +1353,7 @@
         allCards: loadStoredVoca(),
         selectedDay: "전체",
         reviewOnly: false,
+        direction: prefs.direction,
         deck: [],
         index: 0,
         isFlipped: false,
@@ -1307,6 +1368,8 @@
       const el = {
         scopeBtn: document.getElementById("scopeBtn"),
         scopeBtnText: document.getElementById("scopeBtnText"),
+        directionBtn: document.getElementById("directionBtn"),
+        directionBtnText: document.getElementById("directionBtnText"),
         settingsBtn: document.getElementById("settingsBtn"),
 
         progressText: document.getElementById("progressText"),
@@ -1315,14 +1378,19 @@
         progressFill: document.getElementById("progressFill"),
 
         cardScene: document.getElementById("cardScene"),
+        cardBack: document.getElementById("cardBack"),
         frontDayText: document.getElementById("frontDayText"),
         frontCountText: document.getElementById("frontCountText"),
         frontWord: document.getElementById("frontWord"),
         frontSpeakBtn: document.getElementById("frontSpeakBtn"),
+        flipHint: document.getElementById("flipHint"),
 
         backWord: document.getElementById("backWord"),
         backDayText: document.getElementById("backDayText"),
         backSpeakBtn: document.getElementById("backSpeakBtn"),
+        backWordSection: document.getElementById("backWordSection"),
+        backAnswerWord: document.getElementById("backAnswerWord"),
+        backMeaningSection: document.getElementById("backMeaningSection"),
         backMeaning: document.getElementById("backMeaning"),
         backEtymology: document.getElementById("backEtymology"),
         backImage: document.getElementById("backImage"),
@@ -1491,6 +1559,10 @@
         el.scopeBtnText.textContent = state.reviewOnly ? "복습" : state.selectedDay;
         el.scopeBtn.classList.toggle("is-review", state.reviewOnly);
 
+        const isReverse = state.direction === "ko-en";
+        el.directionBtnText.textContent = isReverse ? "한 → 영" : "영 → 한";
+        el.directionBtn.setAttribute("aria-pressed", String(isReverse));
+
         el.dayFilters.innerHTML = "";
         for (const day of days) {
           const btn = document.createElement("button");
@@ -1560,14 +1632,16 @@
         }
 
         const card = state.deck[state.index];
+        const isReverse = state.direction === "ko-en";
         el.cardScene.classList.toggle("is-flipped", state.isFlipped);
+        el.cardBack.classList.toggle("is-reverse", isReverse);
 
         el.frontDayText.textContent = card.day || "";
         el.backDayText.textContent = card.day || "";
 
         const parsedCount = Number(card.meaningCount);
         const hasValidCount = card.meaningCount !== "" && !Number.isNaN(parsedCount) && parsedCount > 0;
-        if (hasValidCount) {
+        if (!isReverse && hasValidCount) {
           el.frontCountText.textContent = `뜻 ${parsedCount}개`;
           el.frontCountText.classList.remove("hidden");
         } else {
@@ -1575,13 +1649,25 @@
           el.frontCountText.classList.add("hidden");
         }
 
-        el.frontWord.textContent = card.word;
+        // Front content
+        el.frontWord.textContent = isReverse ? (card.meaning || "-") : card.word;
+        el.frontWord.classList.toggle("is-korean", isReverse);
+        el.frontSpeakBtn.classList.toggle("hidden", isReverse);
+        el.flipHint.textContent = isReverse ? "탭하여 영어 단어 보기" : "탭하여 뜻 보기";
+
+        // Back content
         el.backWord.textContent = card.word;
+        el.backWord.classList.toggle("hidden", isReverse);
+        el.backWordSection.classList.toggle("hidden", !isReverse);
+        el.backWordSection.classList.toggle("is-first", isReverse);
+        el.backMeaningSection.classList.toggle("is-first", !isReverse);
+        el.backAnswerWord.textContent = card.word;
         el.backMeaning.textContent = card.meaning || "-";
         el.backEtymology.textContent = card.etymology || "-";
         el.backImage.textContent = card.image || "-";
 
-        if (triggerAutoSpeak && state.autoSpeak) {
+        // Auto-speak: on front for en-ko, on flip-to-back for ko-en
+        if (triggerAutoSpeak && state.autoSpeak && !isReverse) {
           setTimeout(() => {
             const current = state.deck[state.index];
             if (current && current.id === card.id) {
@@ -1635,6 +1721,18 @@
         if (state.index >= state.deck.length) return;
         state.isFlipped = !state.isFlipped;
         el.cardScene.classList.toggle("is-flipped", state.isFlipped);
+
+        if (state.direction === "ko-en" && state.isFlipped && state.autoSpeak) {
+          const card = state.deck[state.index];
+          if (card) {
+            setTimeout(() => {
+              const current = state.deck[state.index];
+              if (current && current.id === card.id && state.isFlipped) {
+                speakWord(card.word);
+              }
+            }, 140);
+          }
+        }
       }
 
       function markCard(isKnown) {
@@ -1736,6 +1834,13 @@
 
       // Event Listeners
       el.scopeBtn.addEventListener("click", openSheet);
+      el.directionBtn.addEventListener("click", () => {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        state.direction = state.direction === "en-ko" ? "ko-en" : "en-ko";
+        state.isFlipped = false;
+        savePrefs();
+        renderAll(true);
+      });
       el.settingsBtn.addEventListener("click", openSheet);
       el.sheetBackdrop.addEventListener("click", (e) => {
         if (e.target === el.sheetBackdrop) closeSheet();
@@ -1805,7 +1910,7 @@
         state.autoSpeak = !state.autoSpeak;
         savePrefs();
         renderScopeAndSheet();
-        if (state.autoSpeak && state.deck[state.index]) {
+        if (state.autoSpeak && state.deck[state.index] && (state.direction === "en-ko" || state.isFlipped)) {
           speakWord(state.deck[state.index].word);
         }
       });
@@ -1846,7 +1951,9 @@
         } else if (e.key === "s" || e.key === "S") {
           e.preventDefault();
           const card = state.deck[state.index];
-          if (card) speakWord(card.word);
+          if (card && (state.direction === "en-ko" || state.isFlipped)) {
+            speakWord(card.word);
+          }
         }
       });
 
