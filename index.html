@@ -1448,7 +1448,9 @@
         speechRate: prefs.rate,
         voices: [],
         sheetOpen: false,
-        hintOpen: false
+        hintOpen: false,
+        revealedMeaningCount: 0,
+        totalMeaningCount: 0
       };
 
       const el = {
@@ -1732,10 +1734,24 @@
         return tokens.length ? tokens : [{ text: str, sep: "" }];
       }
 
+      function canMarkKnown() {
+        if (state.deck.length === 0 || state.index >= state.deck.length) return false;
+        if (state.direction === "en-ko") {
+          return state.totalMeaningCount > 0 && state.revealedMeaningCount >= state.totalMeaningCount;
+        }
+        return true;
+      }
+
+      function updateKnowButtonState() {
+        el.knowBtn.disabled = !canMarkKnown();
+      }
+
       function renderMaskedMeanings(meaningText) {
         el.backMeaning.innerHTML = "";
         el.backMeaning.classList.add("is-masked-mode");
         const tokens = splitMeanings(meaningText);
+        state.revealedMeaningCount = 0;
+        state.totalMeaningCount = tokens.length;
 
         tokens.forEach((item) => {
           const btn = document.createElement("button");
@@ -1748,6 +1764,8 @@
             e.stopPropagation();
             const isMasked = btn.classList.toggle("is-masked");
             btn.setAttribute("aria-pressed", String(!isMasked));
+            state.revealedMeaningCount = el.backMeaning.querySelectorAll(".meaning-chip:not(.is-masked)").length;
+            updateKnowButtonState();
           });
           el.backMeaning.appendChild(btn);
 
@@ -1818,6 +1836,8 @@
 
         // Back content
         state.hintOpen = false;
+        state.revealedMeaningCount = 0;
+        state.totalMeaningCount = 0;
         el.backWord.textContent = card.word;
         el.backWord.classList.toggle("hidden", isReverse);
         el.backWordSection.classList.toggle("hidden", !isReverse);
@@ -1835,6 +1855,7 @@
         el.backEtymology.textContent = card.etymology || "-";
         el.backImage.textContent = card.image || "-";
         updateHintVisibility();
+        updateKnowButtonState();
 
         // Auto-speak: on front for en-ko, on flip-to-back for ko-en
         if (triggerAutoSpeak && state.autoSpeak && !isReverse) {
@@ -1907,6 +1928,10 @@
 
       function markCard(isKnown) {
         if (state.index >= state.deck.length) return;
+        if (isKnown && !canMarkKnown()) {
+          showToast("모든 뜻을 확인한 뒤 외웠음을 눌러주세요.");
+          return;
+        }
         const card = state.deck[state.index];
 
         if (isKnown) {
