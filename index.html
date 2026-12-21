@@ -398,6 +398,7 @@
     .back-sections {
       display: flex;
       flex-direction: column;
+      flex: 1;
     }
 
     .back-section {
@@ -409,6 +410,37 @@
     .back-section.is-first {
       padding-top: 0;
       border-top: none;
+    }
+
+    .card-back:not(.is-reverse) #backMeaningSection {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    .meaning-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .meaning-header .section-label {
+      margin-bottom: 0;
+    }
+
+    .reveal-all-btn {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      padding: 4px 2px;
+      transition: opacity 0.15s ease;
+    }
+
+    .reveal-all-btn:hover {
+      opacity: 0.78;
     }
 
     .section-label {
@@ -428,7 +460,7 @@
     }
 
     .meaning-value {
-      font-size: 1.32rem;
+      font-size: 1.28rem;
       font-weight: 700;
       line-height: 1.45;
       color: var(--text);
@@ -446,82 +478,108 @@
     }
 
     .meaning-value.is-masked-mode {
-      line-height: 1.85;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 4px;
+      line-height: 1.4;
+    }
+
+    .meaning-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .meaning-chip {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font: inherit;
       letter-spacing: inherit;
       text-align: left;
-      border-radius: 6px;
-      padding: 1px 0;
+      border-radius: 10px;
+      padding: 4px 2px;
       color: var(--text);
       background: transparent;
-      vertical-align: baseline;
-      transition: background-color 0.15s ease, color 0.15s ease, padding 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .meaning-chip .chip-q {
+      display: none;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #9ca3af;
     }
 
     .meaning-chip.is-masked {
-      background: #e5e7eb;
-      color: transparent;
-      padding: 1px 8px;
+      min-width: 74px;
+      height: 44px;
+      padding: 0 14px;
+      background: #ebebee;
       user-select: none;
       -webkit-user-select: none;
     }
 
     .meaning-chip.is-masked:hover {
-      background: #d1d5db;
+      background: #e1e2e6;
+    }
+
+    .meaning-chip.is-masked .chip-q {
+      display: inline;
+    }
+
+    .meaning-chip.is-masked .chip-text {
+      display: none;
     }
 
     .meaning-sep {
       color: var(--text);
       font-weight: 700;
-      margin-right: 5px;
+      margin-right: 4px;
+    }
+
+    .hint-wrap.is-bottom-anchored {
+      margin-top: auto;
     }
 
     .hint-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 15px;
+      width: 100%;
+      padding: 14px 0 2px;
       border-top: 1px solid var(--border-light);
-      cursor: pointer;
-    }
-
-    .hint-badge {
-      display: inline-flex;
-      align-items: center;
-      height: 26px;
-      padding: 0 10px;
-      border-radius: 4px;
-      background: #e86b24;
-      color: #fff;
-      font-size: 0.74rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-    }
-
-    .hint-toggle-btn {
-      display: inline-flex;
-      align-items: center;
-      height: 26px;
-      padding: 0 10px;
-      border-radius: 4px;
-      background: var(--surface-muted);
-      color: var(--text-secondary);
-      font-size: 0.76rem;
-      font-weight: 600;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .hint-toggle-btn:hover {
-      background: var(--border);
       color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .hint-bar svg {
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .hint-bar[aria-expanded="true"] svg {
+      transform: rotate(180deg);
     }
 
     .hint-content.is-under-hint {
-      padding-top: 14px;
+      padding-top: 12px;
+    }
+
+    .hint-content.is-under-hint .back-section {
+      padding: 10px 0;
+    }
+
+    .hint-content.is-under-hint .back-section.is-first {
+      padding-top: 0;
+    }
+
+    .hint-content.is-under-hint .back-section:last-child {
+      padding-bottom: 2px;
     }
 
     .etymology-value {
@@ -668,6 +726,13 @@
       background: var(--accent-hover);
     }
 
+    .btn-know.is-locked:disabled {
+      background: #d9efe3;
+      color: var(--accent);
+      opacity: 1;
+      cursor: default;
+    }
+
     .btn-primary {
       height: 46px;
       padding: 0 18px;
@@ -759,6 +824,10 @@
       font-weight: 600;
       color: var(--text-muted);
       margin-bottom: 10px;
+    }
+
+    .sheet-group-block {
+      margin-bottom: 16px;
     }
 
     .segmented {
@@ -1180,21 +1249,28 @@
                 <div class="answer-word-value" id="backAnswerWord"></div>
               </div>
               <div class="back-section" id="backMeaningSection">
-                <div class="section-label">뜻</div>
+                <div class="meaning-header">
+                  <div class="section-label">뜻</div>
+                  <button type="button" class="reveal-all-btn hidden" id="revealAllBtn">모두 열기</button>
+                </div>
                 <div class="meaning-value" id="backMeaning"></div>
               </div>
-              <div class="hint-bar" id="hintBar">
-                <span class="hint-badge">HINT</span>
-                <button type="button" class="hint-toggle-btn" id="hintToggleBtn" aria-expanded="false" aria-controls="hintContent">보기</button>
-              </div>
-              <div class="hint-content" id="hintContent">
-                <div class="back-section" id="backEtymologySection">
-                  <div class="section-label">어원풀이</div>
-                  <div class="etymology-value" id="backEtymology"></div>
-                </div>
-                <div class="back-section">
-                  <div class="section-label">연상 이미지</div>
-                  <div class="image-value" id="backImage"></div>
+              <div class="hint-wrap" id="hintWrap">
+                <button type="button" class="hint-bar" id="hintBar" aria-expanded="false" aria-controls="hintContent">
+                  <span>힌트</span>
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 7.5L10 12.5L15 7.5" />
+                  </svg>
+                </button>
+                <div class="hint-content" id="hintContent">
+                  <div class="back-section" id="backEtymologySection">
+                    <div class="section-label">어원풀이</div>
+                    <div class="etymology-value" id="backEtymology"></div>
+                  </div>
+                  <div class="back-section">
+                    <div class="section-label">연상 이미지</div>
+                    <div class="image-value" id="backImage"></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1235,6 +1311,14 @@
   <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true">
     <div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-label="학습 설정">
       <div class="sheet-handle" aria-hidden="true"></div>
+
+      <div class="sheet-group-block">
+        <div class="sheet-group-label">학습 방향</div>
+        <div class="segmented" role="group" aria-label="학습 방향 선택">
+          <button type="button" class="seg-btn" id="sheetDirEnKo" aria-pressed="true">영 → 한</button>
+          <button type="button" class="seg-btn" id="sheetDirKoEn" aria-pressed="false">한 → 영</button>
+        </div>
+      </div>
 
       <div class="sheet-group-label">단어 범위</div>
       <div class="segmented" id="dayFilters" role="group" aria-label="단어 범위 선택"></div>
@@ -1479,9 +1563,10 @@
         backWordSection: document.getElementById("backWordSection"),
         backAnswerWord: document.getElementById("backAnswerWord"),
         backMeaningSection: document.getElementById("backMeaningSection"),
+        revealAllBtn: document.getElementById("revealAllBtn"),
         backMeaning: document.getElementById("backMeaning"),
+        hintWrap: document.getElementById("hintWrap"),
         hintBar: document.getElementById("hintBar"),
-        hintToggleBtn: document.getElementById("hintToggleBtn"),
         hintContent: document.getElementById("hintContent"),
         backEtymologySection: document.getElementById("backEtymologySection"),
         backEtymology: document.getElementById("backEtymology"),
@@ -1500,6 +1585,8 @@
 
         sheetBackdrop: document.getElementById("sheetBackdrop"),
         settingsSheet: document.getElementById("settingsSheet"),
+        sheetDirEnKo: document.getElementById("sheetDirEnKo"),
+        sheetDirKoEn: document.getElementById("sheetDirKoEn"),
         dayFilters: document.getElementById("dayFilters"),
         reviewModeBtn: document.getElementById("reviewModeBtn"),
         unknownCountText: document.getElementById("unknownCountText"),
@@ -1654,6 +1741,8 @@
         const isReverse = state.direction === "ko-en";
         el.directionBtnText.textContent = isReverse ? "한 → 영" : "영 → 한";
         el.directionBtn.setAttribute("aria-pressed", String(isReverse));
+        el.sheetDirEnKo.setAttribute("aria-pressed", String(!isReverse));
+        el.sheetDirKoEn.setAttribute("aria-pressed", String(isReverse));
 
         el.dayFilters.innerHTML = "";
         for (const day of days) {
@@ -1736,14 +1825,35 @@
 
       function canMarkKnown() {
         if (state.deck.length === 0 || state.index >= state.deck.length) return false;
+        if (!state.isFlipped) return false;
         if (state.direction === "en-ko") {
           return state.totalMeaningCount > 0 && state.revealedMeaningCount >= state.totalMeaningCount;
         }
         return true;
       }
 
+      function updateRevealAllButton() {
+        const show = state.direction === "en-ko"
+          && state.totalMeaningCount > 0
+          && state.revealedMeaningCount < state.totalMeaningCount;
+        el.revealAllBtn.classList.toggle("hidden", !show);
+      }
+
       function updateKnowButtonState() {
-        el.knowBtn.disabled = !canMarkKnown();
+        const isDone = state.deck.length === 0 || state.index >= state.deck.length;
+        const canKnow = canMarkKnown();
+        el.knowBtn.disabled = !canKnow;
+        el.knowBtn.classList.toggle("is-locked", !isDone && !canKnow);
+
+        if (isDone) {
+          el.knowBtn.textContent = "외웠음";
+        } else if (!state.isFlipped) {
+          el.knowBtn.textContent = state.direction === "ko-en" ? "단어 확인하기" : "뜻 확인하기";
+        } else if (state.direction === "en-ko" && state.revealedMeaningCount < state.totalMeaningCount) {
+          el.knowBtn.textContent = `뜻 ${state.revealedMeaningCount}/${state.totalMeaningCount} 확인`;
+        } else {
+          el.knowBtn.textContent = "외웠음";
+        }
       }
 
       function renderMaskedMeanings(meaningText) {
@@ -1754,40 +1864,61 @@
         state.totalMeaningCount = tokens.length;
 
         tokens.forEach((item) => {
+          const wrap = document.createElement("span");
+          wrap.className = "meaning-item";
+
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "meaning-chip is-masked";
-          btn.textContent = item.text;
           btn.setAttribute("aria-label", "뜻 확인하기");
           btn.setAttribute("aria-pressed", "false");
+
+          const qSpan = document.createElement("span");
+          qSpan.className = "chip-q";
+          qSpan.textContent = "?";
+
+          const tSpan = document.createElement("span");
+          tSpan.className = "chip-text";
+          tSpan.textContent = item.text;
+
+          btn.appendChild(qSpan);
+          btn.appendChild(tSpan);
+
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
             const isMasked = btn.classList.toggle("is-masked");
             btn.setAttribute("aria-pressed", String(!isMasked));
             state.revealedMeaningCount = el.backMeaning.querySelectorAll(".meaning-chip:not(.is-masked)").length;
+            updateRevealAllButton();
             updateKnowButtonState();
           });
-          el.backMeaning.appendChild(btn);
+
+          wrap.appendChild(btn);
 
           if (item.sep) {
             const sep = document.createElement("span");
             sep.className = "meaning-sep";
             sep.textContent = item.sep;
-            el.backMeaning.appendChild(sep);
+            wrap.appendChild(sep);
           }
+
+          el.backMeaning.appendChild(wrap);
         });
+
+        updateRevealAllButton();
       }
 
       function updateHintVisibility() {
         const isReverse = state.direction === "ko-en";
         if (isReverse) {
+          el.hintWrap.classList.remove("is-bottom-anchored");
           el.hintBar.classList.add("hidden");
           el.hintContent.classList.remove("hidden", "is-under-hint");
           el.backEtymologySection.classList.remove("is-first");
         } else {
+          el.hintWrap.classList.add("is-bottom-anchored");
           el.hintBar.classList.remove("hidden");
-          el.hintToggleBtn.textContent = state.hintOpen ? "닫기" : "보기";
-          el.hintToggleBtn.setAttribute("aria-expanded", String(state.hintOpen));
+          el.hintBar.setAttribute("aria-expanded", String(state.hintOpen));
           el.hintContent.classList.toggle("hidden", !state.hintOpen);
           el.hintContent.classList.add("is-under-hint");
           el.backEtymologySection.classList.add("is-first");
@@ -1806,6 +1937,7 @@
 
         if (isDone) {
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          updateKnowButtonState();
           renderStateCard();
           return;
         }
@@ -1848,6 +1980,7 @@
         if (isReverse) {
           el.backMeaning.classList.remove("is-masked-mode");
           el.backMeaning.textContent = card.meaning || "-";
+          el.revealAllBtn.classList.add("hidden");
         } else {
           renderMaskedMeanings(card.meaning || "-");
         }
@@ -1912,6 +2045,7 @@
         if (state.index >= state.deck.length) return;
         state.isFlipped = !state.isFlipped;
         el.cardScene.classList.toggle("is-flipped", state.isFlipped);
+        updateKnowButtonState();
 
         if (state.direction === "ko-en" && state.isFlipped && state.autoSpeak) {
           const card = state.deck[state.index];
@@ -1929,7 +2063,13 @@
       function markCard(isKnown) {
         if (state.index >= state.deck.length) return;
         if (isKnown && !canMarkKnown()) {
-          showToast("모든 뜻을 확인한 뒤 외웠음을 눌러주세요.");
+          if (!state.isFlipped) {
+            showToast(state.direction === "ko-en"
+              ? "단어를 확인한 뒤 외웠음을 눌러주세요."
+              : "카드를 뒤집어 뜻을 확인해 주세요.");
+          } else {
+            showToast("모든 뜻을 확인한 뒤 외웠음을 눌러주세요.");
+          }
           return;
         }
         const card = state.deck[state.index];
@@ -2028,14 +2168,21 @@
       }
 
       // Event Listeners
-      el.scopeBtn.addEventListener("click", openSheet);
-      el.directionBtn.addEventListener("click", () => {
+      function setDirection(nextDir) {
+        if (state.direction === nextDir) return;
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-        state.direction = state.direction === "en-ko" ? "ko-en" : "en-ko";
+        state.direction = nextDir;
         state.isFlipped = false;
         savePrefs();
         renderAll(true);
+      }
+
+      el.scopeBtn.addEventListener("click", openSheet);
+      el.directionBtn.addEventListener("click", () => {
+        setDirection(state.direction === "en-ko" ? "ko-en" : "en-ko");
       });
+      el.sheetDirEnKo.addEventListener("click", () => setDirection("en-ko"));
+      el.sheetDirKoEn.addEventListener("click", () => setDirection("ko-en"));
       el.settingsBtn.addEventListener("click", openSheet);
       el.sheetBackdrop.addEventListener("click", (e) => {
         if (e.target === el.sheetBackdrop) closeSheet();
@@ -2063,6 +2210,18 @@
         e.stopPropagation();
         const card = state.deck[state.index];
         if (card) speakWord(card.word);
+      });
+
+      el.revealAllBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const chips = el.backMeaning.querySelectorAll(".meaning-chip.is-masked");
+        chips.forEach((chip) => {
+          chip.classList.remove("is-masked");
+          chip.setAttribute("aria-pressed", "true");
+        });
+        state.revealedMeaningCount = state.totalMeaningCount;
+        updateRevealAllButton();
+        updateKnowButtonState();
       });
 
       el.hintBar.addEventListener("click", (e) => {
