@@ -1628,25 +1628,46 @@
         el.sheetBackdrop.setAttribute("aria-hidden", "true");
       }
 
-      // Web Speech API
+      // Web Speech API (Android Chrome / Samsung Internet / iOS Safari compatible)
+      let activeUtterance = null;
+      let speakTimer = null;
+      let speakSeq = 0;
+
       function loadVoices() {
         if (!("speechSynthesis" in window)) return;
-        state.voices = window.speechSynthesis.getVoices() || [];
+        try {
+          state.voices = window.speechSynthesis.getVoices() || [];
+        } catch (_) {
+          state.voices = [];
+        }
       }
 
       if ("speechSynthesis" in window) {
         loadVoices();
-        window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+        if (typeof window.speechSynthesis.addEventListener === "function") {
+          window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+        } else if ("onvoiceschanged" in window.speechSynthesis) {
+          window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+      }
+
+      function normalizeLang(lang) {
+        return String(lang || "").replace(/_/g, "-").toLowerCase();
       }
 
       function pickEnglishVoice() {
         if (!state.voices.length) loadVoices();
-        const enUS = state.voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en-us"));
+        const enUS = state.voices.filter(v => normalizeLang(v.lang).startsWith("en-us"));
         if (enUS.length) {
+          const localPreferred = enUS.find(v => v.localService && /samantha|alex|google us english|aria|jenny|natural/i.test(v.name));
+          if (localPreferred) return localPreferred;
+          const localAny = enUS.find(v => v.localService);
+          if (localAny) return localAny;
           const preferred = enUS.find(v => /samantha|alex|google us english|aria|jenny|natural/i.test(v.name));
           return preferred || enUS[0];
         }
-        return state.voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
+        const enAny = state.voices.filter(v => normalizeLang(v.lang).startsWith("en"));
+        return enAny.find(v => v.localService) || enAny[0] || null;
       }
 
       function setSpeakHighlight(active) {
@@ -1654,27 +1675,90 @@
         el.backSpeakBtn.classList.toggle("speaking", active);
       }
 
-      function speakWord(word) {
+      function cancelSpeech() {
+        clearTimeout(speakTimer);
+        speakSeq += 1;
+        setSpeakHighlight(false);
+        if ("speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch (_) {}
+        }
+      }
+
+      function speakWord(word, { isAuto = false, useVoice = true } = {}) {
         if (!word) return;
-        if (!("speechSynthesis" in window)) {
-          showToast("이 브라우저는 음성 발음 기능을 지원하지 않습니다.");
+        if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+          if (!isAuto) {
+            showToast("이 브라우저에서는 발음을 지원하지 않아요. Chrome에서 열어보세요.");
+          }
           return;
         }
-        try {
-          window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance(word);
-          utterance.lang = "en-US";
-          utterance.rate = state.speechRate;
-          const voice = pickEnglishVoice();
-          if (voice) utterance.voice = voice;
 
-          utterance.onstart = () => setSpeakHighlight(true);
-          utterance.onend = () => setSpeakHighlight(false);
-          utterance.onerror = () => setSpeakHighlight(false);
+        const synth = window.speechSynthesis;
+        clearTimeout(speakTimer);
+        const seq = ++speakSeq;
 
-          window.speechSynthesis.speak(utterance);
-        } catch (_) {
-          setSpeakHighlight(false);
+        const runSpeak = () => {
+          if (seq !== speakSeq) return;
+          try {
+            if (synth.paused) synth.resume();
+
+            const utterance = new SpeechSynthesisUtterance(word);
+            utterance.lang = "en-US";
+            utterance.rate = state.speechRate;
+            utterance.volume = 1;
+
+            const voice = useVoice ? pickEnglishVoice() : null;
+            if (voice) utterance.voice = voice;
+
+            activeUtterance = utterance;
+
+            utterance.onstart = () => {
+              if (seq === speakSeq) setSpeakHighlight(true);
+            };
+            utterance.onend = () => {
+              if (seq === speakSeq) {
+                setSpeakHighlight(false);
+                activeUtterance = null;
+              }
+            };
+            utterance.onerror = (ev) => {
+              if (seq !== speakSeq) return;
+              setSpeakHighlight(false);
+              activeUtterance = null;
+
+              const err = ev && ev.error ? String(ev.error) : "";
+              if (err === "canceled" || err === "interrupted") return;
+
+              // Android fallback: retry once without explicit voice object
+              if (useVoice && voice) {
+                speakWord(word, { isAuto, useVoice: false });
+                return;
+              }
+
+              if (!isAuto && err !== "not-allowed") {
+                showToast("발음 재생에 실패했어요. Chrome 브라우저나 기기 TTS 설정을 확인해 주세요.");
+              }
+            };
+
+            synth.speak(utterance);
+          } catch (_) {
+            setSpeakHighlight(false);
+            if (!isAuto) {
+              showToast("발음 재생에 실패했어요. Chrome 브라우저에서 열어보세요.");
+            }
+          }
+        };
+
+        // Android Chrome bug workaround: avoid calling cancel() right before speak() synchronously
+        if (synth.speaking || synth.pending) {
+          try {
+            synth.cancel();
+          } catch (_) {}
+          speakTimer = setTimeout(runSpeak, 60);
+        } else {
+          runSpeak();
         }
       }
 
@@ -1936,7 +2020,7 @@
         el.prevBtn.disabled = state.index === 0;
 
         if (isDone) {
-          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          cancelSpeech();
           updateKnowButtonState();
           renderStateCard();
           return;
@@ -1992,12 +2076,7 @@
 
         // Auto-speak: on front for en-ko, on flip-to-back for ko-en
         if (triggerAutoSpeak && state.autoSpeak && !isReverse) {
-          setTimeout(() => {
-            const current = state.deck[state.index];
-            if (current && current.id === card.id) {
-              speakWord(card.word);
-            }
-          }, 120);
+          speakWord(card.word, { isAuto: true });
         }
       }
 
@@ -2049,14 +2128,7 @@
 
         if (state.direction === "ko-en" && state.isFlipped && state.autoSpeak) {
           const card = state.deck[state.index];
-          if (card) {
-            setTimeout(() => {
-              const current = state.deck[state.index];
-              if (current && current.id === card.id && state.isFlipped) {
-                speakWord(card.word);
-              }
-            }, 140);
-          }
+          if (card) speakWord(card.word, { isAuto: true });
         }
       }
 
@@ -2170,7 +2242,7 @@
       // Event Listeners
       function setDirection(nextDir) {
         if (state.direction === nextDir) return;
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        cancelSpeech();
         state.direction = nextDir;
         state.isFlipped = false;
         savePrefs();
